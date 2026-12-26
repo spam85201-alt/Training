@@ -2,11 +2,11 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Mein Training</title>
+<title>FORGE</title>
 <meta name="claude:search" content="Persönliche Trainings-App für zwei Krafttage (Kraft A und B) und eine Mobility-Einheit. Man trägt pro Satz Gewicht, Wiederholungen und RPE ein, hakt Metcon-Runden ab und sieht den Verlauf. Ähnlich wie die App Strong, aber auf den eigenen Plan zugeschnitten.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2d5b86">
+<meta name="theme-color" content="#1f7a6d">
 <link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#eceee9;--card:#fbfbf8;--ink:#1c2420;--mute:#66706a;--line:#d3d8d1;--acc:#2d5b86;--accink:#fff;--ok:#2f7a4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -65,6 +65,7 @@ input[type=number],input[type=text]{width:100%;min-width:0;font:600 17px system-
 .ed{border:0;background:none;color:var(--mute);font-size:16px;padding:2px 8px}
 .nm{display:flex;gap:8px}
 .nm input{text-align:left}
+.del{margin-top:8px;padding:8px 14px;border:1px solid #c0503a;border-radius:8px;background:none;color:#c0503a;font:600 14px system-ui,sans-serif}
 textarea{width:100%;font:16px system-ui,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .rpehint{margin-top:8px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-size:14px;background:var(--bg)}
 .rpehint>b{display:block;margin-bottom:4px;font-size:14px}
@@ -113,7 +114,7 @@ try{var raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function parseD(d){var p=d.split(".");return new Date(+p[2],+p[1]-1,+p[0]).getTime()}
 if(!S.cyc){var f0=S.hist[0];S.cyc=f0?(f0.ts||parseD(f0.d)):Date.now();save()}
-function exById(id){for(var k in PLAN)for(var b of PLAN[k].blocks)for(var e of (b.ex||[]))if(e.id===id)return e}
+function exById(id){for(var k in PLAN)for(var b of PLAN[k].blocks)for(var e of (b.ex||[]))if(e.id===id)return e;for(var kk in (S.extra||{}))for(var x of S.extra[kk])if(x.id===id)return x}
 function lastOf(id){for(var i=S.hist.length-1;i>=0;i--){var hh=S.hist[i],l=hh.ex&&hh.ex[id];if(l&&l.length&&((hh.nm&&hh.nm[id])||exById(id).n)===dn(id))return l}}
 function dr(){return S.draft[tab]||(S.draft[tab]={ex:{},ck:{},time:""})}
 function fmt(s){return s.kg+" kg × "+s.reps+(s.rpe?" @"+s.rpe:"")}
@@ -147,12 +148,12 @@ else{L.forEach(function(x){h+="<div class='tgt' style='color:var(--ink)'>"+esc(x
 return h}
 function dn(id){return(S.names&&S.names[id])||exById(id).n}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
-function nameHtml(e){if(EDIT===e.id)return "<div class='nm'><input type='text' value='"+esc(dn(e.id))+"' placeholder='\u00dcbungsname' data-nm='"+e.id+"'><button data-ok='1'>OK</button></div><div class='nm' style='margin-top:6px'><span class='tgt' style='align-self:center'>S\u00e4tze</span><input type='number' inputmode='numeric' min='1' max='10' value='"+getS(e)+"' data-cs='"+e.id+"' data-cf='s'><span class='tgt' style='align-self:center'>Wdh.</span><input type='text' value='"+esc(getR(e))+"' data-cs='"+e.id+"' data-cf='r'></div>";
+function nameHtml(e){if(EDIT===e.id)return "<div class='nm'><input type='text' value='"+esc(dn(e.id))+"' placeholder='\u00dcbungsname' data-nm='"+e.id+"'><button data-ok='1'>OK</button></div><div class='nm' style='margin-top:6px'><span class='tgt' style='align-self:center'>S\u00e4tze</span><input type='number' inputmode='numeric' min='1' max='10' value='"+getS(e)+"' data-cs='"+e.id+"' data-cf='s'><span class='tgt' style='align-self:center'>Wdh.</span><input type='text' value='"+esc(getR(e))+"' data-cs='"+e.id+"' data-cf='r'></div>"+moveHtml(e);
 return "<b>"+esc(dn(e.id))+"</b><button class='ed' data-ed='"+e.id+"' aria-label='Name \u00e4ndern'>\u270e</button>"}
 function restDef(b){if(b.rest!=null)return b.rest;var m=/(\d+)(?:-(\d+))?\s*(Min|Sek)\s*Pause/.exec(b.t);if(!m)return 0;var a=+m[1],z=m[2]?+m[2]:a,v=(a+z)/2;return Math.round(m[3]==="Min"?v*60:v)}
 function restOf(b,bi){var v=S.rest&&S.rest[tab+bi];return v!=null?v:restDef(b)}
-function restCheck(id,i){var D=dr(),bs=PLAN[tab].blocks;for(var bi=0;bi<bs.length;bi++){var b=bs[bi];if(!b.ex||!b.ex.some(function(e){return e.id===id}))continue;
-var ok=b.ex.every(function(e){var r=D.ex[e.id]&&D.ex[e.id][i];return getS(e)<=i||(r&&r.done)});
+function restCheck(id,i){var D=dr(),bs=PLAN[tab].blocks;for(var bi=0;bi<bs.length;bi++){var b=bs[bi];if(!b.ex||!bex(b,bi).some(function(e){return e.id===id}))continue;
+var gg=grp(b,bi).filter(function(g){return g.some(function(e){return e.id===id})})[0]||[];var ok=gg.every(function(e){var r=D.ex[e.id]&&D.ex[e.id][i];return getS(e)<=i||(r&&r.done)});
 var sec=restOf(b,bi);if(ok&&sec>0)startRest(sec);return}}
 function startRest(sec){S.rt={end:Date.now()+sec*1000,fired:false};save();try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}try{if(AC.state==="suspended")AC.resume()}catch(e){}wl();drawRest()}
 function drawRest(){var n=document.getElementById("rest");if(!S.rt){n.innerHTML="";n.className="";return}
@@ -172,6 +173,14 @@ function wl(){try{if(navigator.wakeLock&&!WL)navigator.wakeLock.request("screen"
 function rl(){try{if(WL)WL.release();WL=null}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&(S.rt||(S.draft[tab]&&S.draft[tab].tm&&S.draft[tab].tm.st)))wl()});
 setInterval(tickRest,200);
+function bex(b,bi){var k=tab+bi,L=(b.ex||[]).concat((S.extra&&S.extra[k])||[]),o=S.ord&&S.ord[k];if(o)L.sort(function(a,c){var i=o.indexOf(a.id),j=o.indexOf(c.id);return(i<0?999:i)-(j<0?999:j)});return L}
+function isLinked(e){return S.lnk&&S.lnk[e.id]!=null?S.lnk[e.id]:!e.x}
+function grp(b,bi){var g=[],cur=null;bex(b,bi).forEach(function(e,i){if(i>0&&isLinked(e))cur.push(e);else{cur=[e];g.push(cur)}});return g}
+function lkHtml(e){var res="";PLAN[tab].blocks.forEach(function(b,bi){var L=bex(b,bi).map(function(x){return x.id}),i=L.indexOf(e.id);if(i>0){res="<div class='nm' style='margin-top:6px'><button style='flex:1;background:none;border:1px solid var(--acc);color:var(--acc);padding:10px 8px' data-lk='"+e.id+"'>"+(isLinked(e)?"Superset mit vorheriger \u00dcbung \u2713 (tippen zum L\u00f6sen)":"Mit vorheriger \u00dcbung als Superset verkn\u00fcpfen")+"</button></div>"}});return res}
+function moveHtml(e){return moveHtml0(e)+lkHtml(e)}
+function moveHtml0(e){var bs="flex:1;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 0";return "<div class='nm' style='margin-top:6px'><button style='"+bs+"' data-mv='"+e.id+"|-1'>\u2191 nach oben</button><button style='"+bs+"' data-mv='"+e.id+"|1'>\u2193 nach unten</button></div>"+(e.x?"<div class='nm' style='margin-top:6px'><button style='"+bs+";color:#c0503a;border-color:#c0503a' data-xd='"+e.id+"'>\u00dcbung l\u00f6schen</button></div>":"")}
+function addExHtml(bi){if(ADD===bi){var lb="<span class='tgt' style='align-self:center'>";return "<div class='ex'><b>Neue \u00dcbung</b><div class='nm' style='margin-top:8px'><input type='text' placeholder='Name der \u00dcbung' value='"+esc(ADDV.n)+"' data-af='n'></div><div class='nm' style='margin-top:6px'>"+lb+"S\u00e4tze</span><input type='number' inputmode='numeric' value='"+ADDV.s+"' data-af='s'>"+lb+"Wdh.</span><input type='text' value='"+esc(ADDV.r)+"' data-af='r'>"+lb+"kg</span><input type='number' inputmode='decimal' step='0.5' value='"+ADDV.kg+"' data-af='kg'></div><label class='tgt' style='display:flex;gap:8px;align-items:center;margin-top:10px'><input type='checkbox' data-af='lk' "+(ADDV.lk?"checked":"")+" style='width:20px;height:20px'>Superset mit der vorherigen \u00dcbung verkn\u00fcpfen</label><div class='btns' style='margin-top:10px'><button data-axok='1'>Hinzuf\u00fcgen</button><button class='sm' data-axno='1'>Abbrechen</button></div></div>"}
+return "<button class='cta ghost' style='margin-top:0;padding:10px' data-ax='"+bi+"'>+ \u00dcbung hinzuf\u00fcgen</button>"}
 function getS(e){var c=S.cfg&&S.cfg[e.id];return(c&&c.s)||e.s}
 function getR(e){var c=S.cfg&&S.cfg[e.id];return(c&&c.r)||e.r}
 function histOf(id){var o=[];S.hist.forEach(function(hh){var l=hh.ex&&hh.ex[id];if(l&&l.length&&((hh.nm&&hh.nm[id])||exById(id).n)===dn(id))o.push(l)});return o}
@@ -187,8 +196,8 @@ return "Vorschlag: "+f(w)+" kg halten"}
 function wk(){return Math.floor((Date.now()-(S.cyc||Date.now()))/604800000)+1}
 function weekHtml(){var m=(wk()-1)%6+1,t=m===6?"Deload-Woche: ca. 40 % weniger S\u00e4tze":"Woche "+m+" von 6 \u00b7 "+(m===5?"n\u00e4chste Woche Deload":"Deload in "+(6-m)+" Wochen");
 return "<div class='tgt' style='margin:-8px 0 8px;"+(m===6?"color:var(--ok);font-weight:600":"")+"'>"+t+"</div>"}
-var GX="";
-function allEx(){var o=[];for(var k in PLAN)PLAN[k].blocks.forEach(function(b){(b.ex||[]).forEach(function(e){o.push(e)})});return o}
+var GX="",FINC=false,DEL=-1,ADD=-1,ADDV={n:"",s:3,r:"8-10",kg:0,lk:false};
+function allEx(){var o=[];for(var k in PLAN)PLAN[k].blocks.forEach(function(b){(b.ex||[]).forEach(function(e){o.push(e)})});for(var kk in (S.extra||{}))S.extra[kk].forEach(function(e){o.push(e)});return o}
 function pts(id){var o=[];S.hist.forEach(function(s){var l=s.ex&&s.ex[id];if(!l||!l.length)return;var k=l.some(function(x){return+x.kg>0}),m=0;
 l.forEach(function(x){var kg=+x.kg||0,rp=+x.reps||0;m=Math.max(m,k?(kg>0?kg*(1+rp/30):0):rp)});o.push({d:s.d,v:m,k:k})});return o}
 function chartHtml(){var ex=allEx().filter(function(e){return pts(e.id).length});if(!ex.length)return "";
@@ -210,9 +219,10 @@ var P=PLAN[tab],D=dr(),h=barHtml(D)+"<h1>"+P.title+"</h1><div class='sub'>"+P.su
 P.blocks.forEach(function(b,bi){
 h+="<h2>"+b.t+"</h2>";
 if(b.ex&&(restDef(b)>0||(S.rest&&S.rest[tab+bi]!=null)))h+="<div class='restset'>Pause nach jedem Satz/jeder Runde <input type='number' inputmode='numeric' step='15' min='0' value='"+restOf(b,bi)+"' data-rb='"+bi+"'> Sek</div>";
-(b.ex||[]).forEach(function(e){
+var gm={};if(b.ex)grp(b,bi).forEach(function(g){g.forEach(function(e){gm[e.id]=g.length})});
+bex(b,bi).forEach(function(e){
 var last=lastOf(e.id),rows=D.ex[e.id]||(D.ex[e.id]=[]);
-h+="<div class='ex"+(b.ss?" ss":"")+"'>"+nameHtml(e)+"<div class='tgt'>"+getS(e)+" × "+getR(e)+"</div>";
+h+="<div class='ex"+(gm[e.id]>1?" ss":"")+"'>"+nameHtml(e)+"<div class='tgt'>"+getS(e)+" × "+getR(e)+"</div>";
 if(last)h+="<div class='last'>Zuletzt: "+last.map(fmt).join(" · ")+(sugg(e)?"<br><b>"+sugg(e)+"</b>":"")+"</div>";
 h+="<div class='row hd'><span></span><span>kg</span><span>Wdh.</span><span>RPE</span><span></span></div>";
 for(var i=0;i<getS(e);i++){
@@ -223,7 +233,8 @@ h+="<div class='row'><span>"+(i+1)+"</span>"+
 "<input type='number' inputmode='numeric' placeholder='"+getR(e).split("-")[0]+"' value='"+(r.reps||"")+"' data-e='"+e.id+"' data-i='"+i+"' data-f='reps'>"+
 "<input type='number' inputmode='decimal' step='0.5' min='1' max='10' placeholder='RPE' value='"+(r.rpe||"")+"' data-e='"+e.id+"' data-i='"+i+"' data-f='rpe'>"+
 "<button class='chk"+(r.done?" on":"")+"' data-e='"+e.id+"' data-i='"+i+"' data-d='1'>✓</button></div>";}
-h+="</div>";});
+h+="<div class='btns' style='margin-top:10px'><button class='sm' style='padding:8px' data-sa='"+e.id+"'>+ Satz</button>"+(getS(e)>1?"<button class='sm' style='padding:8px' data-sr='"+e.id+"'>\u2212 Satz</button>":"")+"</div></div>";});
+if(b.ex&&tab!=="M")h+=addExHtml(bi);
 if(b.list){h+="<div class='ex'>"+mcItems(b,bi);
 h+=mcHtml(b);
 h+="</div>"}
@@ -233,13 +244,13 @@ else{h+=mcList(b,bi).map(function(x,i){var k="c"+bi+"_"+i;return "<div class='it
 h+="</div>"}
 });
 h+="<h2>Notiz zur Einheit</h2><textarea data-note rows='3' placeholder='z. B. Schlaf, Befinden, R\u00fccken \u2026'>"+esc(D.note||"")+"</textarea>";
-h+="<button class='cta' id='fin'>Training abschließen</button>";
+h+=FINC?"<button class='cta' id='fin2'>Training wirklich beenden?</button><button class='cta ghost' id='fin0'>Nein, weitermachen</button>":"<button class='cta' id='fin'>Training abschließen</button>";
 app.innerHTML=h;
 }
 function renderHist(app){
 var h="<h1>Verlauf</h1><div class='sub'>Deine abgeschlossenen Einheiten</div>"+chartHtml();
 if(!S.hist.length)h+="<div class='empty'>Noch nichts gespeichert. Schließe ein Training ab, dann erscheint es hier.</div>";
-for(var i=S.hist.length-1;i>=0;i--)h+="<div class='sess'>"+histText(S.hist[i]).replace(/\n/g,"<br>")+"</div>";
+for(var i=S.hist.length-1;i>=0;i--)h+="<div class='sess'>"+histText(S.hist[i]).replace(/\n/g,"<br>")+(DEL===i?"<div class='btns' style='margin-top:10px'><button data-dy='"+i+"'>Wirklich löschen</button><button class='sm' data-dn='1'>Abbrechen</button></div>":"<button class='del' data-dl='"+i+"'>Einheit löschen</button>")+"</div>";
 if(S.hist.length)h+="<button class='cta ghost' id='cp'>Verlauf kopieren (für den Coach-Chat)</button>";
 h+=backupHtml();
 app.innerHTML=h;
@@ -254,6 +265,8 @@ return t;
 }
 document.addEventListener("input",function(ev){
 var t=ev.target,D=dr();
+if(t.dataset.af==="lk"){ADDV.lk=t.checked;return}
+if(t.dataset.af){ADDV[t.dataset.af]=(t.dataset.af==="s"||t.dataset.af==="kg")?(parseFloat(t.value)||0):t.value;return}
 if(t.dataset.note!=null){dr().note=t.value;save();return}
 if(t.dataset.cs){S.cfg=S.cfg||{};var c=S.cfg[t.dataset.cs]||(S.cfg[t.dataset.cs]={});if(t.dataset.cf==="s"){var nn=parseInt(t.value);if(nn>0)c.s=nn}else{var q0=t.value.trim();if(q0)c.r=q0;else delete c.r}save();return}
 if(t.dataset.mi){S.mcl[t.dataset.mi][+t.dataset.ix]=t.value;save();return}
@@ -272,6 +285,13 @@ if(t.dataset.me){var k=t.dataset.me;S.mcl=S.mcl||{};if(!S.mcl[k])var bk=PLAN[tab
 if(t.dataset.md){S.mcl[t.dataset.md].splice(+t.dataset.ix,1);save();render();return}
 if(t.dataset.ma){S.mcl[t.dataset.ma].push("");save();render();var ii=document.querySelectorAll("input[data-mi]");if(ii.length)ii[ii.length-1].focus();return}
 if(t.dataset.mdone){S.mcl[EDITMC]=S.mcl[EDITMC].filter(function(x){return x.trim()});save();EDITMC=null;render();return}
+if(t.dataset.lk){var le=exById(t.dataset.lk);S.lnk=S.lnk||{};S.lnk[le.id]=!isLinked(le);save();render();return}
+if(t.dataset.mv){var p=t.dataset.mv.split("|"),dir=+p[1];PLAN[tab].blocks.forEach(function(b,bi){var L=bex(b,bi).map(function(e){return e.id}),i=L.indexOf(p[0]),j=i+dir;if(i<0||j<0||j>=L.length)return;var tmp=L[i];L[i]=L[j];L[j]=tmp;S.ord=S.ord||{};S.ord[tab+bi]=L});save();render();return}
+if(t.dataset.xd){for(var kx in (S.extra||{}))S.extra[kx]=S.extra[kx].filter(function(x){return x.id!==t.dataset.xd});EDIT=null;save();render();return}
+if(t.dataset.sa||t.dataset.sr){var id2=t.dataset.sa||t.dataset.sr,ee=exById(id2);S.cfg=S.cfg||{};var c2=S.cfg[id2]||(S.cfg[id2]={});c2.s=Math.max(1,Math.min(10,getS(ee)+(t.dataset.sa?1:-1)));save();render();return}
+if(t.dataset.ax){ADD=+t.dataset.ax;render();return}
+if(t.dataset.axno){ADD=-1;render();return}
+if(t.dataset.axok){var nm=(ADDV.n||"").trim();if(!nm)return;var kb=tab+ADD,nid;S.extra=S.extra||{};(S.extra[kb]=S.extra[kb]||[]).push({id:(nid="x"+Date.now()),n:nm,s:Math.max(1,Math.min(10,Math.round(ADDV.s)||3)),r:(ADDV.r||"8-10"),kg:ADDV.kg||0,x:1});S.lnk=S.lnk||{};S.lnk[nid]=!!ADDV.lk;ADD=-1;ADDV={n:"",s:3,r:"8-10",kg:0,lk:false};save();render();return}
 if(t.dataset.ed){EDIT=t.dataset.ed;render();var q=document.querySelector("input[data-nm]");if(q){q.focus();q.select()}return}
 if(t.dataset.ok){EDIT=null;render();return}
 if(t.dataset.rt){rtAct(t.dataset.rt);return}
@@ -280,8 +300,13 @@ if(t.dataset.d){var r=D.ex[t.dataset.e][+t.dataset.i];r.done=!r.done;if(r.done)r
 if(r.done&&r.kg==null){var inp=document.querySelector("input[data-e='"+t.dataset.e+"'][data-i='"+t.dataset.i+"'][data-f='kg']");r.kg=parseFloat(inp.value)}
 save();t.classList.toggle("on");return}
 if(t.dataset.c){D.ck[t.dataset.c]=!D.ck[t.dataset.c];save();t.classList.toggle("on");return}
-if(t.dataset.tab){tab=t.dataset.tab;nav();render();window.scrollTo(0,0);return}
-if(t.id==="fin"){finish();return}
+if(t.dataset.tab){FINC=false;DEL=-1;ADD=-1;tab=t.dataset.tab;nav();render();window.scrollTo(0,0);return}
+if(t.id==="fin"){FINC=true;render();window.scrollTo(0,document.body.scrollHeight);return}
+if(t.id==="fin0"){FINC=false;render();return}
+if(t.id==="fin2"){finish();return}
+if(t.dataset.dl){DEL=+t.dataset.dl;render();return}
+if(t.dataset.dy){S.hist.splice(+t.dataset.dy,1);DEL=-1;save();render();return}
+if(t.dataset.dn){DEL=-1;render();return}
 if(t.id==="bk"){backup();return}
 if(t.id==="cyc"){S.cyc=Date.now();save();t.textContent="Neu gestartet \u2713";return}
 if(t.id==="cp"){var txt=S.hist.map(function(s){return histText(s).replace(/<\/?b>/g,"")}).join("\n\n");
@@ -289,7 +314,7 @@ try{navigator.clipboard.writeText(txt);t.textContent="Kopiert ✓"}catch(e){t.te
 });
 function finish(){
 var D=dr(),P=PLAN[tab],s={d:new Date().toLocaleDateString("de-DE"),day:tab,ex:{}},any=false;
-for(var id in D.ex){var sets=D.ex[id].filter(function(r){return r&&(r.done||r.reps)}).map(function(r){return{kg:r.kg,reps:r.reps||"?",rpe:r.rpe||""}});
+for(var id in D.ex){if(!exById(id))continue;var sets=D.ex[id].slice(0,getS(exById(id))).filter(function(r){return r&&(r.done||r.reps)}).map(function(r){return{kg:r.kg,reps:r.reps||"?",rpe:r.rpe||""}});
 if(sets.length){s.ex[id]=sets;(s.nm=s.nm||{})[id]=dn(id);any=true}}
 var mob=0;for(var k in D.ck){if(D.ck[k])mob++}
 var mc=D.mc||{acc:0,st:0,laps:[]};if(mc.st){mc.acc=el(mc);mc.st=0}
@@ -297,8 +322,8 @@ if(mc.laps.length||mc.acc){s.rounds=mc.laps.length;s.time=mmss(mc.acc);s.laps=mc
 if(mob){s.mob=mob;any=true}
 var tm=D.tm||{acc:0,st:0};if(el(tm)>0)s.dur=mmss(el(tm));
 s.ts=Date.now();if(D.note&&D.note.trim())s.note=D.note.trim();
-if(!any){document.getElementById("fin").textContent="Trage erst mindestens einen Satz ein";return}
-S.hist.push(s);delete S.draft[tab];S.rt=null;rl();save();drawRest();tab="H";nav();render();window.scrollTo(0,0);
+if(!any){document.getElementById("fin2").textContent="Trage erst mindestens einen Satz ein";return}
+FINC=false;S.hist.push(s);delete S.draft[tab];S.rt=null;rl();save();drawRest();tab="H";nav();render();window.scrollTo(0,0);
 }
 function nav(){
 var n=document.getElementById("nav"),T=[["A","Kraft A"],["B","Kraft B"],["M","Mobility"],["H","Verlauf"]];
