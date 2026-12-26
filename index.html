@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mein Training</title>
+<meta name="claude:search" content="Persönliche Trainings-App für zwei Krafttage (Kraft A und B) und eine Mobility-Einheit. Man trägt pro Satz Gewicht, Wiederholungen und RPE ein, hakt Metcon-Runden ab und sieht den Verlauf. Ähnlich wie die App Strong, aber auf den eigenen Plan zugeschnitten.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2d5b86">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#eceee9;--card:#fbfbf8;--ink:#1c2420;--mute:#66706a;--line:#d3d8d1;--acc:#2d5b86;--accink:#fff;--ok:#2f7a4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161b19;--card:#1f2623;--ink:#e8ece9;--mute:#98a39c;--line:#33403a;--acc:#6aa3d4;--accink:#10161a;--ok:#6cc08c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161b19;--card:#1f2623;--ink:#e8ece9;--mute:#98a39c;--line:#33403a;--acc:#6aa3d4;--accink:#10161a;--ok:#6cc08c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:12px 12px 160px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:600 14px system-ui,sans-serif;padding:14px 4px}
+nav button.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+h1{font-size:26px;margin:8px 0 0;letter-spacing:-.5px}
+.sub{color:var(--mute);margin:2px 0 14px}
+h2{font-size:15px;margin:22px 0 8px;color:var(--mute);font-weight:600}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+.ex.ss{border-left:4px solid var(--acc)}
+.ex b{font-size:17px}
+.tgt{color:var(--mute);font-size:14px}
+.last{color:var(--acc);font-size:13px;margin-top:2px}
+.row{display:grid;grid-template-columns:34px 1fr 1fr 1fr 44px;gap:6px;align-items:center;margin-top:8px}
+.row span{color:var(--mute);font-size:14px}
+.hd{font-size:12px;color:var(--mute);margin-top:8px}
+input[type=number],input[type=text]{width:100%;min-width:0;font:600 17px system-ui,sans-serif;text-align:center;padding:9px 2px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.chk{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--accink);font-size:20px}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.item{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .chk{width:44px;flex:none}
+.cta{display:block;width:100%;margin-top:22px;padding:16px;border:0;border-radius:10px;background:var(--acc);color:var(--accink);font:700 17px system-ui,sans-serif}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);margin-top:10px}
+.sess{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;font-size:14px}
+.sess p{margin:4px 0}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;display:flex;align-items:center;gap:8px;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.bar span,.big{font:700 24px ui-monospace,"Roboto Mono",monospace;font-variant-numeric:tabular-nums}
+.bar span{flex:1}
+.bar button,.btns button{border:0;border-radius:8px;background:var(--acc);color:var(--accink);font:700 15px system-ui,sans-serif;padding:10px 16px}
+.bar button.sm,.btns button.sm{background:none;border:1px solid var(--line);color:var(--ink)}
+.big{font-size:42px;text-align:center;margin:6px 0}
+.btns{display:flex;gap:8px;justify-content:center}
+.btns button{flex:1;padding:14px}
+.lap{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.lap span{color:var(--mute);font-size:14px}
+.lap.tot b{font-size:20px}
+.mc{margin-top:12px}
+#rest{display:none}
+#rest.on{display:block;position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:6;padding:0 12px}
+.rt{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px}
+.rt div{flex:1;display:flex;flex-direction:column}
+.rt small{font-size:12px;opacity:.7}
+.rt b{font:700 28px ui-monospace,"Roboto Mono",monospace}
+.rt button{border:0;border-radius:8px;background:var(--acc);color:var(--accink);font:700 15px system-ui,sans-serif;padding:12px 14px}
+.rt button.sm{background:transparent;border:1px solid var(--mute);color:var(--bg)}
+.restset{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin:-4px 0 8px}
+.restset input{width:72px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="rest"></div>
+<nav id="nav"></nav>
+<script>
+var WU={t:"Aufwärmen",checks:["5 × 10 Hampelmänner in 5 Variationen","8 × Bankdrücken (2 × 16 kg)","8 × TRX-Rows","8 × Frontsquat (Langhantel)"]};
+var PLAN={
+A:{title:"Kraft A",sub:"Drücken, Ziehen, Front Squat",blocks:[WU,
+{t:"Superset · 3 Runden · 2 Min Pause",ss:1,ex:[
+{id:"a_bench",n:"KH-Bankdrücken",s:3,r:"6-8",kg:20},
+{id:"a_pull",n:"Klimmzug mit Zusatzgewicht",s:3,r:"4-6",kg:5}]},
+{t:"Frontsquat · 2-3 Min Pause",ex:[{id:"a_fsq",n:"Frontsquat",s:3,r:"5-6",kg:50}]},
+{t:"Metcon A · 4 Runden (Wiedereinstieg: 2-3)",rounds:4,list:["10 KB-Thrusters (2×16 kg)","10 Burpees","8/8 KB-Snatch (16 kg)","10 Landmine-Rotationen (20 kg + 10 kg Scheibe)","5 Klimmzüge","15 Sit-ups"]},
+{t:"Pump · 2 Runden · 1 Min Pause",ex:[
+{id:"a_fly",n:"Chest Fly",s:2,r:"10-12",kg:7.5},
+{id:"a_curl",n:"Preacher Curl sitzend",s:2,r:"10-12",kg:7.5},
+{id:"a_lat",n:"Seitheben",s:2,r:"10-12",kg:5}]}]},
+B:{title:"Kraft B",sub:"Schultern, Kreuzheben, Beine",blocks:[WU,
+{t:"Superset · 3 Runden · 2 Min Pause",ss:1,ex:[
+{id:"b_ohp",n:"KH-Schulterdrücken",s:3,r:"6-8",kg:15},
+{id:"b_inc",n:"Schrägbank 30° KH-Drücken",s:3,r:"8-10",kg:17.5},
+{id:"b_bug",n:"Dead Bug mit KH-Pullover",s:3,r:"12",kg:5}]},
+{t:"Kreuzheben · 2-3 Min Pause · max. 90 kg",ex:[{id:"b_dl",n:"Kreuzheben",s:3,r:"5-6",kg:65}]},
+{t:"Superset · 3 Runden · 90 Sek Pause",ss:1,ex:[
+{id:"b_bss",n:"Bulgarian Split Squat (pro Seite, pro KH)",s:3,r:"8",kg:15},
+{id:"b_chin",n:"Klimmzug Untergriff",s:3,r:"8-10",kg:0}]},
+{t:"Metcon B · 4 Runden (Wiedereinstieg: 2-3)",rounds:4,list:["10 Goblet Squats (16 kg)","10 Liegestütze","12 KB-Swings (16 kg)","10 Landmine-Rotationen","12 Hängendes Knieheben"]},
+{t:"Pump · 2 Runden · 1 Min Pause",ex:[
+{id:"b_lat",n:"Seitheben",s:2,r:"10-12",kg:5},
+{id:"b_tri",n:"Trizeps Overhead",s:2,r:"10-12",kg:7.5},
+{id:"b_ham",n:"Hammer Curls",s:2,r:"10-12",kg:7.5}]}]},
+M:{title:"Mobility",sub:"ca. 10 Minuten, ruhig und ohne Schmerz",blocks:[
+{t:"Ablauf",checks:["90/90 Hip Switches · 8 Wechsel","World's Greatest Stretch · 4 pro Seite"]},
+{t:"Jefferson Curl · 4 Sek runter, 2 Sek unten, ohne Wippen",ex:[{id:"m_jc",n:"Jefferson Curl",s:2,r:"6",kg:10}]},
+{t:"Weiter",checks:["Tiefe Hocke mit 10 kg · 3 × 20 Sek","Thread the Needle · 6 pro Seite","Aktives Hängen · 2 × 30 Sek","Couch Stretch · 45 Sek pro Seite"]}]}
+};
+var KEY="fit-app-v1",S={hist:[],draft:{}},tab="A";
+try{var raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function exById(id){for(var k in PLAN)for(var b of PLAN[k].blocks)for(var e of (b.ex||[]))if(e.id===id)return e}
+function lastOf(id){for(var i=S.hist.length-1;i>=0;i--){var l=S.hist[i].ex&&S.hist[i].ex[id];if(l&&l.length)return l}}
+function dr(){return S.draft[tab]||(S.draft[tab]={ex:{},ck:{},time:""})}
+function fmt(s){return s.kg+" kg × "+s.reps+(s.rpe?" @"+s.rpe:"")}
+function el(o){return(o.acc||0)+(o.st?Date.now()-o.st:0)}
+function mmss(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+function barHtml(D){var o=D.tm||(D.tm={acc:0,st:0});return "<div class='bar'><span id='tt'>"+mmss(el(o))+"</span><button data-tm='tt'>"+(o.st?"Pause":(o.acc?"Weiter":"Training starten"))+"</button>"+((o.acc||o.st)?"<button data-tm='ttr' class='sm'>Reset</button>":"")+"</div>"}
+function mcHtml(b){var D=dr(),m=D.mc||(D.mc={acc:0,st:0,laps:[]});
+var h="<div class='mc'><div class='big' id='mt'>"+mmss(el(m))+"</div><div class='btns'>";
+if(m.st)h+="<button data-tm='lap'>Runde fertig</button><button data-tm='stop' class='sm'>Stopp</button>";
+else if(m.acc)h+="<button data-tm='mcr' class='sm'>Zurücksetzen</button>";
+else h+="<button data-tm='mcs'>Metcon starten</button>";
+h+="</div>";
+m.laps.forEach(function(c,i){h+="<div class='lap'><span>Runde "+(i+1)+"</span><b>"+mmss(c-(i?m.laps[i-1]:0))+"</b><span>gesamt "+mmss(c)+"</span></div>"});
+if(!m.st&&m.acc)h+="<div class='lap tot'><span>Gesamtzeit</span><b>"+mmss(m.acc)+"</b></div>";
+return h+"</div>"}
+function tmAct(a){var D=dr(),o=D.tm||(D.tm={acc:0,st:0}),m=D.mc||(D.mc={acc:0,st:0,laps:[]});
+if(a==="tt"){if(o.st){o.acc=el(o);o.st=0}else o.st=Date.now()}
+else if(a==="ttr"){D.tm={acc:0,st:0}}
+else if(a==="mcs"){m.st=Date.now();m.acc=0;m.laps=[]}
+else if(a==="lap"){m.laps.push(el(m))}
+else if(a==="stop"){m.acc=el(m);m.st=0}
+else if(a==="mcr"){D.mc={acc:0,st:0,laps:[]}}
+save();render()}
+setInterval(function(){var D=S.draft[tab];if(!D)return;var a=document.getElementById("tt"),b=document.getElementById("mt");if(a&&D.tm)a.textContent=mmss(el(D.tm));if(b&&D.mc)b.textContent=mmss(el(D.mc))},500);
+var AC=null;
+function restDef(b){var m=/(\d+)(?:-(\d+))?\s*(Min|Sek)\s*Pause/.exec(b.t);if(!m)return 0;var a=+m[1],z=m[2]?+m[2]:a,v=(a+z)/2;return Math.round(m[3]==="Min"?v*60:v)}
+function restOf(b,bi){var v=S.rest&&S.rest[tab+bi];return v!=null?v:restDef(b)}
+function restCheck(id,i){var D=dr(),bs=PLAN[tab].blocks;for(var bi=0;bi<bs.length;bi++){var b=bs[bi];if(!b.ex||!b.ex.some(function(e){return e.id===id}))continue;
+var ok=b.ex.every(function(e){var r=D.ex[e.id]&&D.ex[e.id][i];return r&&r.done});
+var sec=restOf(b,bi);if(ok&&sec>0)startRest(sec);return}}
+function startRest(sec){S.rt={end:Date.now()+sec*1000,fired:false};save();try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}drawRest()}
+function drawRest(){var n=document.getElementById("rest");if(!S.rt){n.innerHTML="";n.className="";return}
+n.className="on";n.innerHTML="<div class='rt'><div><small>Pause</small><b id='rc'></b></div><button data-rt='-30' class='sm'>−30</button><button data-rt='30'>+30</button><button data-rt='skip' class='sm'>Weiter</button></div>";tickRest()}
+function tickRest(){if(!S.rt)return;var rem=Math.ceil((S.rt.end-Date.now())/1000),c=document.getElementById("rc");
+if(rem<=0){if(c)c.textContent="Los!";if(!S.rt.fired){S.rt.fired=true;save();alarm()}}else if(c)c.textContent=mmss(rem*1000)}
+function rtAct(a){if(a==="skip"){S.rt=null}else if(S.rt){var d=+a,rem=Math.max(0,S.rt.end-Date.now());S.rt={end:Date.now()+Math.max(0,rem+d*1000),fired:false}}save();drawRest()}
+function alarm(){try{navigator.vibrate([300,120,300])}catch(e){}
+try{if(AC){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.4)}}catch(e){}}
+setInterval(tickRest,500);
+function render(){
+var app=document.getElementById("app");
+if(tab==="H"){return renderHist(app)}
+var P=PLAN[tab],D=dr(),h=barHtml(D)+"<h1>"+P.title+"</h1><div class='sub'>"+P.sub+"</div>";
+P.blocks.forEach(function(b,bi){
+h+="<h2>"+b.t+"</h2>";
+if(b.ex&&(restDef(b)>0||(S.rest&&S.rest[tab+bi]!=null)))h+="<div class='restset'>Pause nach jedem Satz/jeder Runde <input type='number' inputmode='numeric' step='15' min='0' value='"+restOf(b,bi)+"' data-rb='"+bi+"'> Sek</div>";
+(b.ex||[]).forEach(function(e){
+var last=lastOf(e.id),rows=D.ex[e.id]||(D.ex[e.id]=[]);
+h+="<div class='ex"+(b.ss?" ss":"")+"'><b>"+e.n+"</b><div class='tgt'>"+e.s+" × "+e.r+" · Start "+e.kg+" kg</div>";
+if(last)h+="<div class='last'>Zuletzt: "+last.map(fmt).join(" · ")+"</div>";
+h+="<div class='row hd'><span></span><span>kg</span><span>Wdh.</span><span>RPE</span><span></span></div>";
+for(var i=0;i<e.s;i++){
+var r=rows[i]||(rows[i]={});
+var dk=r.kg!=null?r.kg:(last&&last[Math.min(i,last.length-1)]?last[Math.min(i,last.length-1)].kg:e.kg);
+h+="<div class='row'><span>"+(i+1)+"</span>"+
+"<input type='number' inputmode='decimal' step='0.5' value='"+dk+"' data-e='"+e.id+"' data-i='"+i+"' data-f='kg'>"+
+"<input type='number' inputmode='numeric' placeholder='"+e.r.split("-")[0]+"' value='"+(r.reps||"")+"' data-e='"+e.id+"' data-i='"+i+"' data-f='reps'>"+
+"<input type='number' inputmode='decimal' step='0.5' min='1' max='10' placeholder='RPE' value='"+(r.rpe||"")+"' data-e='"+e.id+"' data-i='"+i+"' data-f='rpe'>"+
+"<button class='chk"+(r.done?" on":"")+"' data-e='"+e.id+"' data-i='"+i+"' data-d='1'>✓</button></div>";}
+h+="</div>";});
+if(b.list){h+="<div class='ex'>"+b.list.map(function(x){return "<div class='tgt' style='color:var(--ink)'>"+x+"</div>"}).join("");
+h+=mcHtml(b);
+h+="</div>"}
+if(b.checks){h+="<div class='ex'>"+b.checks.map(function(x,i){var k="c"+bi+"_"+i;return "<div class='item'><button class='chk"+(D.ck[k]?" on":"")+"' data-c='"+k+"'>✓</button><span>"+x+"</span></div>"}).join("")+"</div>"}
+});
+h+="<button class='cta' id='fin'>Training abschließen</button>";
+app.innerHTML=h;
+}
+function renderHist(app){
+var h="<h1>Verlauf</h1><div class='sub'>Deine abgeschlossenen Einheiten</div>";
+if(!S.hist.length)h+="<div class='empty'>Noch nichts gespeichert. Schließe ein Training ab, dann erscheint es hier.</div>";
+for(var i=S.hist.length-1;i>=0;i--)h+="<div class='sess'>"+histText(S.hist[i]).replace(/\n/g,"<br>")+"</div>";
+if(S.hist.length)h+="<button class='cta ghost' id='cp'>Verlauf kopieren (für den Coach-Chat)</button>";
+app.innerHTML=h;
+}
+function histText(s){
+var t="<b>"+s.d+" · "+PLAN[s.day].title+(s.dur?" · "+s.dur:"")+"</b>";
+for(var id in s.ex){var e=exById(id);if(e)t+="\n"+e.n+": "+s.ex[id].map(fmt).join(", ")}
+if(s.rounds||s.time)t+="\nMetcon: "+(s.rounds?s.rounds+" Runden, ":"")+"gesamt "+s.time+(s.laps&&s.laps.length?" (Runden: "+s.laps.join(", ")+")":"");
+if(s.mob)t+="\n"+(s.day==="M"?"Mobility":"Aufwärmen")+": "+s.mob+" Punkte erledigt";
+return t;
+}
+document.addEventListener("input",function(ev){
+var t=ev.target,D=dr();
+if(t.dataset.rb!=null){S.rest=S.rest||{};S.rest[tab+t.dataset.rb]=parseInt(t.value)||0;save();return}
+if(t.dataset.t){D.time=t.value;save();return}
+if(!t.dataset.e)return;
+var r=D.ex[t.dataset.e][+t.dataset.i];
+if(t.dataset.f==="kg"&&t.value===""){delete r.kg}else r[t.dataset.f]=t.value===""?"":parseFloat(t.value);
+save();
+});
+document.addEventListener("click",function(ev){
+var t=ev.target,D=dr();
+if(t.dataset.rt){rtAct(t.dataset.rt);return}
+if(t.dataset.tm){tmAct(t.dataset.tm);return}
+if(t.dataset.d){var r=D.ex[t.dataset.e][+t.dataset.i];r.done=!r.done;if(r.done)restCheck(t.dataset.e,+t.dataset.i);
+if(r.done&&r.kg==null){var inp=document.querySelector("input[data-e='"+t.dataset.e+"'][data-i='"+t.dataset.i+"'][data-f='kg']");r.kg=parseFloat(inp.value)}
+save();t.classList.toggle("on");return}
+if(t.dataset.c){D.ck[t.dataset.c]=!D.ck[t.dataset.c];save();t.classList.toggle("on");return}
+if(t.dataset.tab){tab=t.dataset.tab;nav();render();window.scrollTo(0,0);return}
+if(t.id==="fin"){finish();return}
+if(t.id==="cp"){var txt=S.hist.map(function(s){return histText(s).replace(/<\/?b>/g,"")}).join("\n\n");
+try{navigator.clipboard.writeText(txt);t.textContent="Kopiert ✓"}catch(e){t.textContent="Kopieren nicht möglich"}}
+});
+function finish(){
+var D=dr(),P=PLAN[tab],s={d:new Date().toLocaleDateString("de-DE"),day:tab,ex:{}},any=false;
+for(var id in D.ex){var sets=D.ex[id].filter(function(r){return r&&(r.done||r.reps)}).map(function(r){return{kg:r.kg,reps:r.reps||"?",rpe:r.rpe||""}});
+if(sets.length){s.ex[id]=sets;any=true}}
+var mob=0;for(var k in D.ck){if(D.ck[k])mob++}
+var mc=D.mc||{acc:0,st:0,laps:[]};if(mc.st){mc.acc=el(mc);mc.st=0}
+if(mc.laps.length||mc.acc){s.rounds=mc.laps.length;s.time=mmss(mc.acc);s.laps=mc.laps.map(function(c,i){return mmss(c-(i?mc.laps[i-1]:0))});any=true}
+if(mob){s.mob=mob;any=true}
+var tm=D.tm||{acc:0,st:0};if(el(tm)>0)s.dur=mmss(el(tm));
+if(!any){document.getElementById("fin").textContent="Trage erst mindestens einen Satz ein";return}
+S.hist.push(s);delete S.draft[tab];S.rt=null;save();drawRest();tab="H";nav();render();window.scrollTo(0,0);
+}
+function nav(){
+var n=document.getElementById("nav"),T=[["A","Kraft A"],["B","Kraft B"],["M","Mobility"],["H","Verlauf"]];
+n.innerHTML=T.map(function(x){return "<button data-tab='"+x[0]+"' class='"+(tab===x[0]?"on":"")+"'>"+x[1]+"</button>"}).join("");
+}
+nav();render();drawRest();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>
