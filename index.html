@@ -163,19 +163,19 @@ function mmss(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+":"+("0"+s%6
 function barHtml(D){var o=D.tm||(D.tm={acc:0,st:0});return "<div class='bar'><span id='tt'>"+mmss(el(o))+"</span><button data-tm='tt'>"+(o.st?"Pause":(o.acc?"Weiter":"Training starten"))+"</button>"+((o.acc||o.st)?"<button data-tm='ttr' class='sm'>Reset</button>":"")+"</div>"}
 function mcHtml(b){var D=dr(),m=D.mc||(D.mc={acc:0,st:0,laps:[]});
 var h="<div class='mc'><div class='big' id='mt'>"+mmss(el(m))+"</div><div class='btns'>";
-if(m.st)h+="<button data-tm='lap'>Runde fertig</button><button data-tm='stop' class='sm'>Stopp</button>";
+if(m.st)h+=MCSTOP?"<button data-tm='stopok'>Metcon wirklich beenden?</button><button data-tm='stopno' class='sm'>Nein, weiter</button>":"<button data-tm='lap'>Runde fertig</button><button data-tm='stop' class='sm'>Stopp</button>";
 else if(m.acc)h+="<button data-tm='mcr' class='sm'>Zurücksetzen</button>";
 else h+="<button data-tm='mcs'>Metcon starten</button>";
 h+="</div>";
 m.laps.forEach(function(c,i){h+="<div class='lap'><span>Runde "+(i+1)+"</span><b>"+mmss(c-(i?m.laps[i-1]:0))+"</b><span>gesamt "+mmss(c)+"</span></div>"});
-if(!m.st&&m.acc)h+="<div class='lap tot'><span>Gesamtzeit</span><b>"+mmss(m.acc)+"</b></div>";
+if(!m.st&&m.acc)h+="<div class='lap tot'><span>Gesamtzeit</span><b>"+mmss(m.acc)+"</b></div>"+(m.laps.length?"<div class='lap tot'><span>\u00d8 pro Runde (Pace)</span><b>"+mmss(m.laps[m.laps.length-1]/m.laps.length)+"</b></div>":"");
 return h+"</div>"}
 function tmAct(a){wl();var D=dr(),o=D.tm||(D.tm={acc:0,st:0}),m=D.mc||(D.mc={acc:0,st:0,laps:[]});
 if(a==="tt"){if(o.st){o.acc=el(o);o.st=0}else o.st=Date.now()}
 else if(a==="ttr"){D.tm={acc:0,st:0}}
-else if(a==="mcs"){m.st=Date.now();m.acc=0;m.laps=[]}
+else if(a==="mcs"){MCSTOP=false;m.st=Date.now();m.acc=0;m.laps=[]}
 else if(a==="lap"){m.laps.push(el(m))}
-else if(a==="stop"){m.acc=el(m);m.st=0}
+else if(a==="stop"){MCSTOP=true}else if(a==="stopno"){MCSTOP=false}else if(a==="stopok"){m.acc=el(m);m.st=0;MCSTOP=false}
 else if(a==="mcr"){D.mc={acc:0,st:0,laps:[]}}
 save();render()}
 setInterval(function(){var D=S.draft[tab];if(!D)return;var a=document.getElementById("tt"),b=document.getElementById("mt");if(a&&D.tm)a.textContent=mmss(el(D.tm));if(b&&D.mc)b.textContent=mmss(el(D.mc))},500);
@@ -221,8 +221,9 @@ function moveHtml(e){return moveHtml0(e)+lkHtml(e)}
 function moveHtml0(e){var bs="flex:1;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 0";return "<div class='nm' style='margin-top:6px'><button style='"+bs+"' data-mv='"+e.id+"|-1'>\u2191 nach oben</button><button style='"+bs+"' data-mv='"+e.id+"|1'>\u2193 nach unten</button></div>"+(e.x?"<div class='nm' style='margin-top:6px'><button style='"+bs+";color:#c0503a;border-color:#c0503a' data-xd='"+e.id+"'>\u00dcbung l\u00f6schen</button></div>":"")}
 function addExHtml(bi){if(ADD===bi){var lb="<span class='tgt' style='align-self:center'>";return "<div class='ex'><b>Neue \u00dcbung</b><div class='nm' style='margin-top:8px'><input type='text' placeholder='Name der \u00dcbung' value='"+esc(ADDV.n)+"' data-af='n'></div><div class='nm' style='margin-top:6px'>"+lb+"S\u00e4tze</span><input type='number' inputmode='numeric' value='"+ADDV.s+"' data-af='s'>"+lb+"Wdh.</span><input type='text' value='"+esc(ADDV.r)+"' data-af='r'>"+lb+"kg</span><input type='number' inputmode='decimal' step='0.5' value='"+ADDV.kg+"' data-af='kg'></div><label class='tgt' style='display:flex;gap:8px;align-items:center;margin-top:10px'><input type='checkbox' data-af='lk' "+(ADDV.lk?"checked":"")+" style='width:20px;height:20px'>Superset mit der vorherigen \u00dcbung verkn\u00fcpfen</label><div class='btns' style='margin-top:10px'><button data-axok='1'>Hinzuf\u00fcgen</button><button class='sm' data-axno='1'>Abbrechen</button></div></div>"}
 return "<button class='cta ghost' style='margin-top:0;padding:10px' data-ax='"+bi+"'>+ \u00dcbung hinzuf\u00fcgen</button>"}
-var VER="1.9";
+var VER="1.10";
 var LOG=[
+{v:"1.10",d:"27.12.2026",t:["Metcon: Beim Beenden wird nochmals nachgefragt.","Metcon: Am Schluss steht zusätzlich die durchschnittliche Zeit pro Runde (Pace), auch im Verlauf."]},
 {v:"1.9",d:"27.12.2026",t:["Neu: Nach einem Update erscheint dieses Fenster mit den Neuerungen.","Neu: Unter „Verlauf“ findest du den Versionsverlauf („Was ist neu?“)."]},
 {v:"1.8",d:"Dezember 2026",t:["Fehler behoben: Der Button zum Ändern von Aufwärmen und Metcon funktionierte nach einer Änderung nicht mehr.","Die Buttons zum Ändern sind dezent eingerahmt, der Stift bei den Kraftübungen sitzt rechts."]},
 {v:"1.7",d:"Dezember 2026",t:["Mobility: Jede Übung hat einen Timer, den du selbst startest und dessen Zeit du ändern kannst."]},
@@ -241,7 +242,7 @@ function startNews(){var s=S.seen;if(s===VER)return;
 if(!s){var used=S.hist.length||Object.keys(S.draft||{}).length;if(!used){S.seen=VER;save();return}s="1.8"}
 var n=LOG.length;for(var i=0;i<LOG.length;i++)if(LOG[i].v===s){n=i;break}
 var list=LOG.slice(0,n);if(!list.length){S.seen=VER;save();return}showNews(list,true)}
-var MT=null;
+var MT=null,MCSTOP=false;
 function ensureAC(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
 function mtSec(t){if(S.mtime&&S.mtime[t]!=null)return S.mtime[t];var m=/(\d+)\s*Sek/.exec(t);if(m)return+m[1];m=/(\d+)\s*Min/.exec(t);if(m)return m[1]*60;return 30}
 function mtTxt(id){if(id.slice(0,2)==="e_")return "ex:"+id.slice(2);var p=id.split("_"),b=PLAN[tab].blocks[+p[0]];return mcList(b,+p[0])[+p[1]]}
@@ -330,7 +331,7 @@ app.innerHTML=h;
 function histText(s){
 var t="<b>"+s.d+" · "+PLAN[s.day].title+(s.dur?" · "+s.dur:"")+"</b>";
 for(var id in s.ex){var e=exById(id);if(e)t+="\n"+((s.nm&&s.nm[id])||e.n)+": "+s.ex[id].map(fmt).join(", ")}
-if(s.rounds||s.time)t+="\nMetcon: "+(s.rounds?s.rounds+" Runden, ":"")+"gesamt "+s.time+(s.laps&&s.laps.length?" (Runden: "+s.laps.join(", ")+")":"");
+if(s.rounds||s.time)t+="\nMetcon: "+(s.rounds?s.rounds+" Runden, ":"")+"gesamt "+s.time+(s.laps&&s.laps.length?" (Runden: "+s.laps.join(", ")+")":"")+(s.avg?", \u00d8 "+s.avg+" pro Runde":"");
 if(s.note)t+="\nNotiz: "+esc(s.note);
 if(s.mob)t+="\n"+(s.day==="M"?"Mobility":"Aufwärmen")+": "+s.mob+" Punkte erledigt";
 return t;
@@ -374,7 +375,7 @@ if(t.dataset.d){var r=D.ex[t.dataset.e][+t.dataset.i];r.done=!r.done;if(r.done)r
 if(r.done&&r.kg==null){var inp=document.querySelector("input[data-e='"+t.dataset.e+"'][data-i='"+t.dataset.i+"'][data-f='kg']");r.kg=parseFloat(inp.value)}
 save();t.classList.toggle("on");return}
 if(t.dataset.c){D.ck[t.dataset.c]=!D.ck[t.dataset.c];save();t.classList.toggle("on");return}
-if(t.dataset.tab){FINC=false;DEL=-1;ADD=-1;tab=t.dataset.tab;nav();render();window.scrollTo(0,0);return}
+if(t.dataset.tab){FINC=false;DEL=-1;ADD=-1;MCSTOP=false;tab=t.dataset.tab;nav();render();window.scrollTo(0,0);return}
 if(t.id==="fin"){FINC=true;render();window.scrollTo(0,document.body.scrollHeight);return}
 if(t.id==="fin0"){FINC=false;render();return}
 if(t.id==="fin2"){finish();return}
@@ -393,7 +394,7 @@ for(var id in D.ex){if(!exById(id))continue;var sets=D.ex[id].slice(0,getS(exByI
 if(sets.length){s.ex[id]=sets;(s.nm=s.nm||{})[id]=dn(id);any=true}}
 var mob=0;for(var k in D.ck){if(D.ck[k])mob++}
 var mc=D.mc||{acc:0,st:0,laps:[]};if(mc.st){mc.acc=el(mc);mc.st=0}
-if(mc.laps.length||mc.acc){s.rounds=mc.laps.length;s.time=mmss(mc.acc);s.laps=mc.laps.map(function(c,i){return mmss(c-(i?mc.laps[i-1]:0))});any=true}
+if(mc.laps.length||mc.acc){s.rounds=mc.laps.length;s.time=mmss(mc.acc);if(mc.laps.length)s.avg=mmss(mc.laps[mc.laps.length-1]/mc.laps.length);s.laps=mc.laps.map(function(c,i){return mmss(c-(i?mc.laps[i-1]:0))});any=true}
 if(mob){s.mob=mob;any=true}
 var tm=D.tm||{acc:0,st:0};if(el(tm)>0)s.dur=mmss(el(tm));
 s.ts=Date.now();if(D.note&&D.note.trim())s.note=D.note.trim();
