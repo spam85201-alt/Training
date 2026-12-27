@@ -221,8 +221,9 @@ function moveHtml(e){return moveHtml0(e)+lkHtml(e)}
 function moveHtml0(e){var bs="flex:1;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 0";return "<div class='nm' style='margin-top:6px'><button style='"+bs+"' data-mv='"+e.id+"|-1'>\u2191 nach oben</button><button style='"+bs+"' data-mv='"+e.id+"|1'>\u2193 nach unten</button></div>"+(e.x?"<div class='nm' style='margin-top:6px'><button style='"+bs+";color:#c0503a;border-color:#c0503a' data-xd='"+e.id+"'>\u00dcbung l\u00f6schen</button></div>":"")}
 function addExHtml(bi){if(ADD===bi){var lb="<span class='tgt' style='align-self:center'>";return "<div class='ex'><b>Neue \u00dcbung</b><div class='nm' style='margin-top:8px'><input type='text' placeholder='Name der \u00dcbung' value='"+esc(ADDV.n)+"' data-af='n'></div><div class='nm' style='margin-top:6px'>"+lb+"S\u00e4tze</span><input type='number' inputmode='numeric' value='"+ADDV.s+"' data-af='s'>"+lb+"Wdh.</span><input type='text' value='"+esc(ADDV.r)+"' data-af='r'>"+lb+"kg</span><input type='number' inputmode='decimal' step='0.5' value='"+ADDV.kg+"' data-af='kg'></div><label class='tgt' style='display:flex;gap:8px;align-items:center;margin-top:10px'><input type='checkbox' data-af='lk' "+(ADDV.lk?"checked":"")+" style='width:20px;height:20px'>Superset mit der vorherigen \u00dcbung verkn\u00fcpfen</label><div class='btns' style='margin-top:10px'><button data-axok='1'>Hinzuf\u00fcgen</button><button class='sm' data-axno='1'>Abbrechen</button></div></div>"}
 return "<button class='cta ghost' style='margin-top:0;padding:10px' data-ax='"+bi+"'>+ \u00dcbung hinzuf\u00fcgen</button>"}
-var VER="1.10";
+var VER="1.11";
 var LOG=[
+{v:"1.11",d:"27.12.2026",t:["Mobility: Der Timer jeder Übung lässt sich mit ✕ entfernen und über „+ Timer“ wieder einblenden."]},
 {v:"1.10",d:"27.12.2026",t:["Metcon: Beim Beenden wird nochmals nachgefragt.","Metcon: Am Schluss steht zusätzlich die durchschnittliche Zeit pro Runde (Pace), auch im Verlauf."]},
 {v:"1.9",d:"27.12.2026",t:["Neu: Nach einem Update erscheint dieses Fenster mit den Neuerungen.","Neu: Unter „Verlauf“ findest du den Versionsverlauf („Was ist neu?“)."]},
 {v:"1.8",d:"Dezember 2026",t:["Fehler behoben: Der Button zum Ändern von Aufwärmen und Metcon funktionierte nach einer Änderung nicht mehr.","Die Buttons zum Ändern sind dezent eingerahmt, der Stift bei den Kraftübungen sitzt rechts."]},
@@ -246,7 +247,7 @@ var MT=null,MCSTOP=false;
 function ensureAC(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
 function mtSec(t){if(S.mtime&&S.mtime[t]!=null)return S.mtime[t];var m=/(\d+)\s*Sek/.exec(t);if(m)return+m[1];m=/(\d+)\s*Min/.exec(t);if(m)return m[1]*60;return 30}
 function mtTxt(id){if(id.slice(0,2)==="e_")return "ex:"+id.slice(2);var p=id.split("_"),b=PLAN[tab].blocks[+p[0]];return mcList(b,+p[0])[+p[1]]}
-function mtHtml(txt,id){var sec=mtSec(txt),run=MT&&MT.id===id;return "<div class='mt'><input type='number' inputmode='numeric' min='0' value='"+sec+"' data-ms='"+id+"'><span class='tgt'>Sek</span><b id='mtt_"+id+"'>"+mmss(run?Math.ceil(Math.max(0,MT.end-Date.now())/1000)*1000:sec*1000)+"</b><button"+(run?" class='sm'":"")+" data-mt='"+id+"'>"+(run?"Stopp":"Start")+"</button></div>"}
+function mtHtml(txt,id){if(S.mtoff&&S.mtoff[txt])return "<div class='mt'><button class='sm' data-mtadd='"+id+"'>+ Timer</button></div>";var sec=mtSec(txt),run=MT&&MT.id===id;return "<div class='mt'><input type='number' inputmode='numeric' min='0' value='"+sec+"' data-ms='"+id+"'><span class='tgt'>Sek</span><b id='mtt_"+id+"'>"+mmss(run?Math.ceil(Math.max(0,MT.end-Date.now())/1000)*1000:sec*1000)+"</b><button"+(run?" class='sm'":"")+" data-mt='"+id+"'>"+(run?"Stopp":"Start")+"</button><button class='sm' style='margin-left:auto;padding:9px 12px' data-mtdel='"+id+"' aria-label='Timer entfernen'>\u2715</button></div>"}
 function mtTick(){if(!MT)return;var ms=MT.end-Date.now(),el=document.getElementById("mtt_"+MT.id);
 if(ms<=0){MT=null;alarm();render();return}
 if(el)el.textContent=mmss(Math.ceil(ms/1000)*1000);
@@ -359,6 +360,7 @@ if(t.dataset.me){var k=t.dataset.me;S.mcl=S.mcl||{};if(!S.mcl[k]){var bk=PLAN[ta
 if(t.dataset.md){S.mcl[t.dataset.md].splice(+t.dataset.ix,1);save();render();return}
 if(t.dataset.ma){S.mcl[t.dataset.ma].push("");save();render();var ii=document.querySelectorAll("input[data-mi]");if(ii.length)ii[ii.length-1].focus();return}
 if(t.dataset.mdone){S.mcl[EDITMC]=S.mcl[EDITMC].filter(function(x){return x.trim()});save();EDITMC=null;render();return}
+if(t.dataset.mtdel||t.dataset.mtadd){var tid=t.dataset.mtdel||t.dataset.mtadd,ttx=mtTxt(tid);if(ttx!=null){S.mtoff=S.mtoff||{};if(t.dataset.mtdel){S.mtoff[ttx]=true;if(MT&&MT.id===tid)MT=null}else delete S.mtoff[ttx];save()}render();return}
 if(t.dataset.mt){var mid=t.dataset.mt;if(MT&&MT.id===mid){MT=null}else{var sc=mtSec(mtTxt(mid));if(sc>0){ensureAC();wl();MT={id:mid,end:Date.now()+sc*1000}}}render();return}
 if(t.dataset.lk){var le=exById(t.dataset.lk);S.lnk=S.lnk||{};S.lnk[le.id]=!isLinked(le);save();render();return}
 if(t.dataset.mv){var p=t.dataset.mv.split("|"),dir=+p[1];PLAN[tab].blocks.forEach(function(b,bi){var L=bex(b,bi).map(function(e){return e.id}),i=L.indexOf(p[0]),j=i+dir;if(i<0||j<0||j>=L.length)return;var tmp=L[i];L[i]=L[j];L[j]=tmp;S.ord=S.ord||{};S.ord[tab+bi]=L});save();render();return}
