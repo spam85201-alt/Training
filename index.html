@@ -16,13 +16,21 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:560px;margin:0 auto;padding:12px 12px 160px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
-nav button{flex:1;border:0;background:none;color:var(--mute);font:600 12px system-ui,sans-serif;padding:14px 2px}
-nav button.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+nav button{flex:1;border:0;border-top:4px solid var(--c,var(--line));background:var(--card);color:var(--ink);font:700 11px system-ui,sans-serif;padding:12px 1px}
+nav button[data-tab="S"]{flex:0 0 46px}
+nav button.on{background:var(--c);color:#fff}
 h1{font-size:26px;margin:8px 0 0;letter-spacing:-.5px}
 .sub{color:var(--mute);margin:2px 0 14px}
 h2{font-size:15px;margin:22px 0 8px;color:var(--mute);font-weight:600}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
-.ex.ss{border-left:4px solid var(--acc)}
+.ex.ss{border-left:6px solid var(--acc)}
+.pal{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw.on{border-color:var(--ink)}
+.lastbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.lastbox b{font-size:20px;display:block;margin:2px 0}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.menu button{border:0;border-radius:14px;color:#fff;background:var(--c);font:700 18px system-ui,sans-serif;padding:30px 8px}
 .ex b{font-size:17px}
 .tgt{color:var(--mute);font-size:14px}
 .last{color:var(--acc);font-size:13px;margin-top:2px}
@@ -153,7 +161,7 @@ PLAN.GB={title:"Kraft B · Gym",sub:"Schultern, Kreuzheben, Beine im Gym",blocks
 {id:"gb_lat",n:"Seitheben",s:2,r:"10-12",kg:7.5},
 {id:"gb_face",n:"Face Pulls am Kabel",s:2,r:"12-15",kg:15},
 {id:"gb_ham",n:"Hammer Curls",s:2,r:"10-12",kg:10}]}]};
-var KEY="fit-app-v1",S={hist:[],draft:{}},tab="A";
+var KEY="fit-app-v1",S={hist:[],draft:{}},tab="S";
 try{var raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function parseD(d){var p=d.split(".");return new Date(+p[2],+p[1]-1,+p[0]).getTime()}
@@ -232,12 +240,14 @@ function bex(b,bi){var k=tab+bi,L=(b.ex||[]).concat((S.extra&&S.extra[k])||[]),o
 function isLinked(e){return S.lnk&&S.lnk[e.id]!=null?S.lnk[e.id]:!e.x}
 function grp(b,bi){var g=[],cur=null;bex(b,bi).forEach(function(e,i){if(i>0&&isLinked(e))cur.push(e);else{cur=[e];g.push(cur)}});return g}
 function lkHtml(e){var res="";PLAN[tab].blocks.forEach(function(b,bi){var L=bex(b,bi).map(function(x){return x.id}),i=L.indexOf(e.id);if(i>0){res="<div class='nm' style='margin-top:6px'><button style='flex:1;background:none;border:1px solid var(--acc);color:var(--acc);padding:10px 8px' data-lk='"+e.id+"'>"+(isLinked(e)?"Superset mit vorheriger \u00dcbung \u2713 (tippen zum L\u00f6sen)":"Mit vorheriger \u00dcbung als Superset verkn\u00fcpfen")+"</button></div>"}});return res}
-function moveHtml(e){return moveHtml0(e)+lkHtml(e)}
+function moveHtml(e){return moveHtml0(e)+lkHtml(e)+colorHtml(e)}
 function moveHtml0(e){var bs="flex:1;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 0";return "<div class='nm' style='margin-top:6px'><button style='"+bs+"' data-mv='"+e.id+"|-1'>\u2191 nach oben</button><button style='"+bs+"' data-mv='"+e.id+"|1'>\u2193 nach unten</button></div>"+(e.x?"<div class='nm' style='margin-top:6px'><button style='"+bs+";color:#c0503a;border-color:#c0503a' data-xd='"+e.id+"'>\u00dcbung l\u00f6schen</button></div>":"")}
 function addExHtml(bi){if(ADD===bi){var lb="<span class='tgt' style='align-self:center'>";return "<div class='ex'><b>Neue \u00dcbung</b><div class='nm' style='margin-top:8px'><input type='text' placeholder='Name der \u00dcbung' value='"+esc(ADDV.n)+"' data-af='n'></div><div class='nm' style='margin-top:6px'>"+lb+"S\u00e4tze</span><input type='number' inputmode='numeric' value='"+ADDV.s+"' data-af='s'>"+lb+"Wdh.</span><input type='text' value='"+esc(ADDV.r)+"' data-af='r'>"+lb+"kg</span><input type='number' inputmode='decimal' step='0.5' value='"+ADDV.kg+"' data-af='kg'></div><label class='tgt' style='display:flex;gap:8px;align-items:center;margin-top:10px'><input type='checkbox' data-af='lk' "+(ADDV.lk?"checked":"")+" style='width:20px;height:20px'>Superset mit der vorherigen \u00dcbung verkn\u00fcpfen</label><div class='btns' style='margin-top:10px'><button data-axok='1'>Hinzuf\u00fcgen</button><button class='sm' data-axno='1'>Abbrechen</button></div></div>"}
 return "<button class='cta ghost' style='margin-top:0;padding:10px' data-ax='"+bi+"'>+ \u00dcbung hinzuf\u00fcgen</button>"}
-var VER="1.15";
+var VER="1.17";
 var LOG=[
+{v:"1.17",d:"27.12.2026",t:["Farben angepasst: Mobility ist jetzt violett, Verlauf grau."]},
+{v:"1.16",d:"27.12.2026",t:["Neue Startseite beim Öffnen: zuletzt absolviertes Krafttraining mit Datum und Tagen seit dem Training, dazu sechs farbige Buttons.","Die untere Leiste ist farbig: A/B Home in Blau, A/B Gym in Orange, Mobility in Violett und Verlauf in Grau.","Supersätze haben eine eigene Farbe, die du über ✎ aus einer Farbpalette wählen kannst."]},
 {v:"1.15",d:"27.12.2026",t:["Verlauf kürzer: Pro Einheit stehen nur noch Zeit, ✓/✗ für Kraft, Metcon (Runden und Ø-Pace) und Pump sowie die Notiz. Die Details zeigst du mit „Details“ an."]},
 {v:"1.14",d:"27.12.2026",t:["Verlauf: Jede Einheit zeigt jetzt Start- und Endzeit, Gesamtdauer sowie ✓ oder ✗ für Aufwärmen, Kraft, Metcon und Pump. Beim Metcon stehen Runden und Ø-Pace dabei."]},
 {v:"1.13",d:"27.12.2026",t:["Abgeschlossene Sätze und Übungen werden hellgrün markiert (Kraft und Mobility).","Neu: Mit „Fenster“ oben neben dem Trainings-Timer erscheint der Pausen-Timer als kleines schwebendes Fenster über anderen Apps."]},
@@ -273,6 +283,23 @@ if(el)el.textContent=mmss(Math.ceil(ms/1000)*1000);
 if(ms<=2000&&ms>1000&&!MT.b2){MT.b2=1;ping()}
 if(ms<=1000&&!MT.b1){MT.b1=1;ping()}}
 setInterval(mtTick,200);
+var PAL=["#3b82c4","#1f9d8a","#4caf50","#e0a800","#f08a3c","#d9534f","#d6609a","#8e6bbf"];
+function gcol(g){var k=g[0].id,i=S.gcol&&S.gcol[k];if(i==null){i=0;for(var c=0;c<k.length;c++)i=(i*31+k.charCodeAt(c))%PAL.length}return PAL[i]}
+function colorHtml(e){var g=null;PLAN[tab].blocks.forEach(function(b,bi){if(!b.ex)return;grp(b,bi).forEach(function(x){if(x.some(function(y){return y.id===e.id}))g=x})});
+if(!g||g.length<2)return "";var cur=gcol(g);
+return "<div class='tgt' style='margin-top:10px'>Farbe des Supersatzes</div><div class='pal'>"+PAL.map(function(c,i){return "<button class='sw"+(c===cur?" on":"")+"' style='background:"+c+"' data-gc='"+g[0].id+"|"+i+"' aria-label='Farbe w\u00e4hlen'></button>"}).join("")+"</div>"}
+var TC={S:"#444b50",A:"#1f4e8c",B:"#3b82c4",GA:"#b4491c",GB:"#e0793f",M:"#6b4fa3",H:"#6e7781"};
+var TN={A:"A Home",B:"B Home",GA:"A Gym",GB:"B Gym",M:"Mobility",H:"Verlauf"};
+function lastKraft(){for(var i=S.hist.length-1;i>=0;i--)if(S.hist[i].day!=="M")return S.hist[i];return null}
+function renderStart(app){var h="<h1>FORGE</h1><div class='lastbox'>",s=lastKraft();
+if(s){var d0=new Date(s.ts||parseD(s.d));d0.setHours(0,0,0,0);var t0=new Date();t0.setHours(0,0,0,0);var n=Math.round((t0-d0)/86400000);
+h+="<div class='tgt'>Zuletzt trainiert</div><b>"+PLAN[s.day].title+"</b><div>"+s.d+" \u00b7 "+(n<=0?"heute":n===1?"vor 1 Tag":"vor "+n+" Tagen")+"</div>"}
+else h+="<div class='tgt'>Noch kein Krafttraining gespeichert.</div>";
+h+="</div>";
+var op=["A","B","GA","GB","M"].filter(function(k){var D=S.draft[k];return D&&D.t0});
+if(op.length)h+="<div class='tgt'>Offene Einheit: "+op.map(function(k){return TN[k]}).join(", ")+"</div>";
+h+="<div class='menu'>"+["A","B","GA","GB","M","H"].map(function(k){return "<button style='--c:"+TC[k]+"' data-tab='"+k+"'>"+TN[k]+"</button>"}).join("")+"</div>";
+app.innerHTML=h}
 function mark(){var D=dr();if(!D.t0)D.t0=Date.now()}
 function hm(ms){return new Date(ms).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
 function doneInfo(D,mc){var P=PLAN[tab],o={},lg=function(id){var e=exById(id),a=D.ex[id]||[];return e&&a.slice(0,getS(e)).some(function(r){return r&&(r.done||r.reps)})};
@@ -318,15 +345,16 @@ function backupHtml(){return "<h2>Daten</h2><button class='cta ghost' id='bk'>Ba
 function backup(){var b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="training-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();S.bk=new Date().toLocaleDateString("de-DE");save();render()}
 function render(){
 var app=document.getElementById("app");
+if(tab==="S"){return renderStart(app)}
 if(tab==="H"){return renderHist(app)}
 var P=PLAN[tab],D=dr(),h=barHtml(D)+"<h1>"+P.title+"</h1><div class='sub'>"+P.sub+"</div>"+(tab==="M"?"":weekHtml());
 P.blocks.forEach(function(b,bi){
 h+="<h2>"+b.t+"</h2>";
 if(b.ex&&(restDef(b)>0||(S.rest&&S.rest[tab+bi]!=null)))h+="<div class='restset'>Pause nach jedem Satz/jeder Runde <input type='number' inputmode='numeric' step='15' min='0' value='"+restOf(b,bi)+"' data-rb='"+bi+"'> Sek</div>";
-var gm={};if(b.ex)grp(b,bi).forEach(function(g){g.forEach(function(e){gm[e.id]=g.length})});
+var gm={},gc={};if(b.ex)grp(b,bi).forEach(function(g){var cl=gcol(g);g.forEach(function(e){gm[e.id]=g.length;gc[e.id]=cl})});
 bex(b,bi).forEach(function(e){
 var last=lastOf(e.id),rows=D.ex[e.id]||(D.ex[e.id]=[]);
-h+="<div class='ex"+(gm[e.id]>1?" ss":"")+"'>"+nameHtml(e)+"<div class='tgt'>"+getS(e)+" × "+getR(e)+"</div>";
+h+="<div class='ex"+(gm[e.id]>1?" ss":"")+"'"+(gm[e.id]>1?" style='border-left-color:"+gc[e.id]+"'":"")+">"+nameHtml(e)+"<div class='tgt'>"+getS(e)+" × "+getR(e)+"</div>";
 if(last)h+="<div class='last'>Zuletzt: "+last.map(fmt).join(" · ")+(sugg(e)?"<br><b>"+sugg(e)+"</b>":"")+"</div>";
 h+="<div class='row hd'><span></span><span>kg</span><span>Wdh.</span><span>RPE</span><span></span></div>";
 for(var i=0;i<getS(e);i++){
@@ -405,7 +433,7 @@ if(t.dataset.xd){for(var kx in (S.extra||{}))S.extra[kx]=S.extra[kx].filter(func
 if(t.dataset.sa||t.dataset.sr){var id2=t.dataset.sa||t.dataset.sr,ee=exById(id2);S.cfg=S.cfg||{};var c2=S.cfg[id2]||(S.cfg[id2]={});c2.s=Math.max(1,Math.min(10,getS(ee)+(t.dataset.sa?1:-1)));save();render();return}
 if(t.dataset.ax){ADD=+t.dataset.ax;render();return}
 if(t.dataset.axno){ADD=-1;render();return}
-if(t.dataset.axok){var nm=(ADDV.n||"").trim();if(!nm)return;var kb=tab+ADD,nid;S.extra=S.extra||{};(S.extra[kb]=S.extra[kb]||[]).push({id:(nid="x"+Date.now()),n:nm,s:Math.max(1,Math.min(10,Math.round(ADDV.s)||3)),r:(ADDV.r||"8-10"),kg:ADDV.kg||0,x:1});S.lnk=S.lnk||{};S.lnk[nid]=!!ADDV.lk;ADD=-1;ADDV={n:"",s:3,r:"8-10",kg:0,lk:false};save();render();return}
+if(t.dataset.axok){var nm=(ADDV.n||"").trim();if(!nm)return;var kb=tab+ADD,nid;S.extra=S.extra||{};(S.extra[kb]=S.extra[kb]||[]).push({id:(nid="x"+Date.now()),n:nm,s:Math.max(1,Math.min(10,Math.round(ADDV.s)||3)),r:(ADDV.r||"8-10"),kg:ADDV.kg||0,x:1});S.lnk=S.lnk||{};S.lnk[nid]=!!ADDV.lk;if(ADDV.lk)EDIT=nid;ADD=-1;ADDV={n:"",s:3,r:"8-10",kg:0,lk:false};save();render();return}
 if(t.dataset.ed){EDIT=t.dataset.ed;render();var q=document.querySelector("input[data-nm]");if(q){q.focus();q.select()}return}
 if(t.dataset.ok){EDIT=null;render();return}
 if(t.dataset.rt){rtAct(t.dataset.rt);return}
@@ -418,6 +446,7 @@ if(t.dataset.tab){FINC=false;DEL=-1;ADD=-1;MCSTOP=false;tab=t.dataset.tab;nav();
 if(t.id==="fin"){FINC=true;render();window.scrollTo(0,document.body.scrollHeight);return}
 if(t.id==="fin0"){FINC=false;render();return}
 if(t.id==="fin2"){finish();return}
+if(t.dataset.gc){var gp=t.dataset.gc.split("|");S.gcol=S.gcol||{};S.gcol[gp[0]]=+gp[1];save();render();return}
 if(t.dataset.dt){DET=(DET===+t.dataset.dt)?-1:+t.dataset.dt;render();return}
 if(t.dataset.dl){DEL=+t.dataset.dl;render();return}
 if(t.dataset.dy){S.hist.splice(+t.dataset.dy,1);DEL=-1;save();render();return}
@@ -442,10 +471,8 @@ s.t0=D.t0||(el(tm)>0?s.ts-el(tm):s.ts);if(!s.dur&&D.t0)s.dur=mmss(s.ts-D.t0);s.d
 if(!any){document.getElementById("fin2").textContent="Trage erst mindestens einen Satz ein";return}
 FINC=false;S.hist.push(s);delete S.draft[tab];S.rt=null;rl();save();drawRest();tab="H";nav();render();window.scrollTo(0,0);
 }
-function nav(){
-var n=document.getElementById("nav"),T=[["A","A Home"],["B","B Home"],["GA","A Gym"],["GB","B Gym"],["M","Mobility"],["H","Verlauf"]];
-n.innerHTML=T.map(function(x){return "<button data-tab='"+x[0]+"' class='"+(tab===x[0]?"on":"")+"'>"+x[1]+"</button>"}).join("");
-}
+function nav(){var n=document.getElementById("nav");
+n.innerHTML=["S","A","B","GA","GB","M","H"].map(function(k){return "<button data-tab='"+k+"' style='--c:"+TC[k]+"' class='"+(tab===k?"on":"")+"'>"+(k==="S"?"Start":TN[k])+"</button>"}).join("")}
 var RPI=null,RPT=[["10","Maximum, keine Wdh. mehr m\u00f6glich"],["9.5","Keine Wdh. mehr, evtl. etwas mehr Gewicht"],["9","1 Wdh. \u00fcbrig"],["8.5","1-2 Wdh. \u00fcbrig"],["8","2 Wdh. \u00fcbrig"],["7.5","2-3 Wdh. \u00fcbrig"],["7","3 Wdh. \u00fcbrig"],["6.5","3-4 Wdh. \u00fcbrig"],["6","4+ Wdh. \u00fcbrig, leicht"]];
 function rpHide(){var o=document.querySelector(".rpehint");if(o)o.remove()}
 document.addEventListener("focusin",function(ev){var t=ev.target;rpHide();if(t.matches&&t.matches("input[data-f='rpe']")){RPI=t;var d=document.createElement("div");d.className="rpehint";d.innerHTML="<b>RPE: Wie hart war der Satz?</b>"+RPT.map(function(x){return "<button data-rp='"+x[0]+"'><b>"+x[0]+"</b><span>"+x[1]+"</span></button>"}).join("");t.parentElement.insertAdjacentElement("afterend",d);try{d.scrollIntoView({block:"nearest"})}catch(e){}}});
