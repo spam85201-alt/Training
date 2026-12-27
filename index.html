@@ -244,8 +244,9 @@ function moveHtml(e){return moveHtml0(e)+lkHtml(e)+colorHtml(e)}
 function moveHtml0(e){var bs="flex:1;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 0";return "<div class='nm' style='margin-top:6px'><button style='"+bs+"' data-mv='"+e.id+"|-1'>\u2191 nach oben</button><button style='"+bs+"' data-mv='"+e.id+"|1'>\u2193 nach unten</button></div>"+(e.x?"<div class='nm' style='margin-top:6px'><button style='"+bs+";color:#c0503a;border-color:#c0503a' data-xd='"+e.id+"'>\u00dcbung l\u00f6schen</button></div>":"")}
 function addExHtml(bi){if(ADD===bi){var lb="<span class='tgt' style='align-self:center'>";return "<div class='ex'><b>Neue \u00dcbung</b><div class='nm' style='margin-top:8px'><input type='text' placeholder='Name der \u00dcbung' value='"+esc(ADDV.n)+"' data-af='n'></div><div class='nm' style='margin-top:6px'>"+lb+"S\u00e4tze</span><input type='number' inputmode='numeric' value='"+ADDV.s+"' data-af='s'>"+lb+"Wdh.</span><input type='text' value='"+esc(ADDV.r)+"' data-af='r'>"+lb+"kg</span><input type='number' inputmode='decimal' step='0.5' value='"+ADDV.kg+"' data-af='kg'></div><label class='tgt' style='display:flex;gap:8px;align-items:center;margin-top:10px'><input type='checkbox' data-af='lk' "+(ADDV.lk?"checked":"")+" style='width:20px;height:20px'>Superset mit der vorherigen \u00dcbung verkn\u00fcpfen</label><div class='btns' style='margin-top:10px'><button data-axok='1'>Hinzuf\u00fcgen</button><button class='sm' data-axno='1'>Abbrechen</button></div></div>"}
 return "<button class='cta ghost' style='margin-top:0;padding:10px' data-ax='"+bi+"'>+ \u00dcbung hinzuf\u00fcgen</button>"}
-var VER="1.17";
+var VER="1.18";
 var LOG=[
+{v:"1.18",d:"27.12.2026",t:["Verlauf: Gespeicherte Einheiten lassen sich mit „Bearbeiten“ korrigieren (Gewicht, Wiederholungen, RPE, Notiz, Sätze entfernen).","Beim Antippen eines Zahlenfelds wird der bisherige Wert markiert, du kannst direkt den neuen Wert tippen."]},
 {v:"1.17",d:"27.12.2026",t:["Farben angepasst: Mobility ist jetzt violett, Verlauf grau."]},
 {v:"1.16",d:"27.12.2026",t:["Neue Startseite beim Öffnen: zuletzt absolviertes Krafttraining mit Datum und Tagen seit dem Training, dazu sechs farbige Buttons.","Die untere Leiste ist farbig: A/B Home in Blau, A/B Gym in Orange, Mobility in Violett und Verlauf in Grau.","Supersätze haben eine eigene Farbe, die du über ✎ aus einer Farbpalette wählen kannst."]},
 {v:"1.15",d:"27.12.2026",t:["Verlauf kürzer: Pro Einheit stehen nur noch Zeit, ✓/✗ für Kraft, Metcon (Runden und Ø-Pace) und Pump sowie die Notiz. Die Details zeigst du mit „Details“ an."]},
@@ -300,6 +301,12 @@ var op=["A","B","GA","GB","M"].filter(function(k){var D=S.draft[k];return D&&D.t
 if(op.length)h+="<div class='tgt'>Offene Einheit: "+op.map(function(k){return TN[k]}).join(", ")+"</div>";
 h+="<div class='menu'>"+["A","B","GA","GB","M","H"].map(function(k){return "<button style='--c:"+TC[k]+"' data-tab='"+k+"'>"+TN[k]+"</button>"}).join("")+"</div>";
 app.innerHTML=h}
+function editHtml(){var s=EDW,i,h="<b>"+s.d+" \u00b7 "+PLAN[s.day].title+"</b><div class='tgt'>Einheit bearbeiten</div>";
+for(var id in s.ex){var e=exById(id);if(!e)continue;h+="<div style='margin-top:12px'><b>"+esc((s.nm&&s.nm[id])||e.n)+"</b><div class='row hd'><span></span><span>kg</span><span>Wdh.</span><span>RPE</span><span></span></div>";
+s.ex[id].forEach(function(r,j){var d="data-hid='"+id+"' data-hj='"+j+"'";h+="<div class='row'><span>"+(j+1)+"</span><input type='number' inputmode='decimal' step='0.5' value='"+(r.kg==null?"":r.kg)+"' data-hf='kg' "+d+"><input type='number' inputmode='numeric' value='"+(r.reps==="?"?"":(r.reps==null?"":r.reps))+"' data-hf='reps' "+d+"><input type='number' inputmode='decimal' step='0.5' value='"+(r.rpe==null?"":r.rpe)+"' data-hf='rpe' "+d+"><button class='chk' style='background:none;border:1px solid #c0503a;color:#c0503a;font-size:16px' data-hx='"+id+"|"+j+"' aria-label='Satz entfernen'>\u2715</button></div>"});
+h+="</div>"}
+h+="<h2>Notiz</h2><textarea data-hn rows='2'>"+esc(s.note||"")+"</textarea><button class='cta' id='hsave'>Speichern</button><button class='cta ghost' id='hcancel'>Abbrechen</button>";
+return h}
 function mark(){var D=dr();if(!D.t0)D.t0=Date.now()}
 function hm(ms){return new Date(ms).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
 function doneInfo(D,mc){var P=PLAN[tab],o={},lg=function(id){var e=exById(id),a=D.ex[id]||[];return e&&a.slice(0,getS(e)).some(function(r){return r&&(r.done||r.reps)})};
@@ -327,7 +334,7 @@ return "Vorschlag: "+f(w)+" kg halten"}
 function wk(){return Math.floor((Date.now()-(S.cyc||Date.now()))/604800000)+1}
 function weekHtml(){var m=(wk()-1)%6+1,t=m===6?"Deload-Woche: ca. 40 % weniger S\u00e4tze":"Woche "+m+" von 6 \u00b7 "+(m===5?"n\u00e4chste Woche Deload":"Deload in "+(6-m)+" Wochen");
 return "<div class='tgt' style='margin:-8px 0 8px;"+(m===6?"color:var(--ok);font-weight:600":"")+"'>"+t+"</div>"}
-var GX="",FINC=false,DEL=-1,DET=-1,ADD=-1,ADDV={n:"",s:3,r:"8-10",kg:0,lk:false};
+var GX="",FINC=false,DEL=-1,DET=-1,EDS=-1,EDW=null,ADD=-1,ADDV={n:"",s:3,r:"8-10",kg:0,lk:false};
 function allEx(){var o=[];for(var k in PLAN)PLAN[k].blocks.forEach(function(b){(b.ex||[]).forEach(function(e){o.push(e)})});for(var kk in (S.extra||{}))S.extra[kk].forEach(function(e){o.push(e)});return o}
 function pts(id){var o=[];S.hist.forEach(function(s){var l=s.ex&&s.ex[id];if(!l||!l.length)return;var k=l.some(function(x){return+x.kg>0}),m=0;
 l.forEach(function(x){var kg=+x.kg||0,rp=+x.reps||0;m=Math.max(m,k?(kg>0?kg*(1+rp/30):0):rp)});o.push({d:s.d,v:m,k:k})});return o}
@@ -383,7 +390,7 @@ app.innerHTML=h;
 function renderHist(app){
 var h="<h1>Verlauf</h1><div class='sub'>Deine abgeschlossenen Einheiten</div>"+chartHtml();
 if(!S.hist.length)h+="<div class='empty'>Noch nichts gespeichert. Schließe ein Training ab, dann erscheint es hier.</div>";
-for(var i=S.hist.length-1;i>=0;i--)h+="<div class='sess'>"+histText(S.hist[i],DET===i).replace(/\n/g,"<br>")+(DEL===i?"<div class='btns' style='margin-top:10px'><button data-dy='"+i+"'>Wirklich löschen</button><button class='sm' data-dn='1'>Abbrechen</button></div>":(S.hist[i].done?"<button class='edb' style='margin-right:8px' data-dt='"+i+"'>"+(DET===i?"Details ausblenden":"Details")+"</button>":"")+"<button class='del' data-dl='"+i+"'>Einheit löschen</button>")+"</div>";
+for(var i=S.hist.length-1;i>=0;i--)h+=EDS===i?"<div class='sess'>"+editHtml()+"</div>":"<div class='sess'>"+histText(S.hist[i],DET===i).replace(/\n/g,"<br>")+(DEL===i?"<div class='btns' style='margin-top:10px'><button data-dy='"+i+"'>Wirklich löschen</button><button class='sm' data-dn='1'>Abbrechen</button></div>":(S.hist[i].done?"<button class='edb' style='margin-right:8px' data-dt='"+i+"'>"+(DET===i?"Details ausblenden":"Details")+"</button>":"")+"<button class='edb' style='margin-right:8px' data-eh='"+i+"'>Bearbeiten</button><button class='del' data-dl='"+i+"'>Einheit löschen</button>")+"</div>";
 if(S.hist.length)h+="<button class='cta ghost' id='cp'>Verlauf kopieren (für den Coach-Chat)</button>";
 h+=backupHtml();
 app.innerHTML=h;
@@ -404,6 +411,8 @@ return t;
 }
 document.addEventListener("input",function(ev){
 var t=ev.target,D=dr();
+if(t.dataset.hf){var oo=EDW.ex[t.dataset.hid][+t.dataset.hj];oo[t.dataset.hf]=t.value===""?"":parseFloat(t.value);return}
+if(t.dataset.hn!=null){EDW.note=t.value;return}
 if(t.dataset.ms!=null){var tx=mtTxt(t.dataset.ms);if(tx!=null){S.mtime=S.mtime||{};S.mtime[tx]=Math.max(0,parseInt(t.value)||0);save()}return}
 if(t.dataset.af==="lk"){ADDV.lk=t.checked;return}
 if(t.dataset.af){ADDV[t.dataset.af]=(t.dataset.af==="s"||t.dataset.af==="kg")?(parseFloat(t.value)||0):t.value;return}
@@ -442,11 +451,17 @@ if(t.dataset.d){var r=D.ex[t.dataset.e][+t.dataset.i];mark();r.done=!r.done;if(r
 if(r.done&&r.kg==null){var inp=document.querySelector("input[data-e='"+t.dataset.e+"'][data-i='"+t.dataset.i+"'][data-f='kg']");r.kg=parseFloat(inp.value)}
 save();t.classList.toggle("on");return}
 if(t.dataset.c){mark();D.ck[t.dataset.c]=!D.ck[t.dataset.c];save();t.classList.toggle("on");t.parentElement.classList.toggle("done",!!D.ck[t.dataset.c]);return}
-if(t.dataset.tab){FINC=false;DEL=-1;ADD=-1;MCSTOP=false;tab=t.dataset.tab;nav();render();window.scrollTo(0,0);return}
+if(t.dataset.tab){FINC=false;DEL=-1;ADD=-1;MCSTOP=false;EDS=-1;EDW=null;tab=t.dataset.tab;nav();render();window.scrollTo(0,0);return}
 if(t.id==="fin"){FINC=true;render();window.scrollTo(0,document.body.scrollHeight);return}
 if(t.id==="fin0"){FINC=false;render();return}
 if(t.id==="fin2"){finish();return}
 if(t.dataset.gc){var gp=t.dataset.gc.split("|");S.gcol=S.gcol||{};S.gcol[gp[0]]=+gp[1];save();render();return}
+if(t.dataset.eh){EDS=+t.dataset.eh;EDW=JSON.parse(JSON.stringify(S.hist[EDS]));DET=-1;DEL=-1;render();return}
+if(t.dataset.hx){var hp=t.dataset.hx.split("|");EDW.ex[hp[0]].splice(+hp[1],1);if(!EDW.ex[hp[0]].length)delete EDW.ex[hp[0]];render();return}
+if(t.id==="hcancel"){EDS=-1;EDW=null;render();return}
+if(t.id==="hsave"){for(var xid in EDW.ex){EDW.ex[xid]=EDW.ex[xid].map(function(r){return{kg:r.kg===""||r.kg==null?0:r.kg,reps:r.reps===""||r.reps==null?"?":r.reps,rpe:r.rpe===""||r.rpe==null?"":r.rpe}})}
+if(EDW.note&&EDW.note.trim())EDW.note=EDW.note.trim();else delete EDW.note;
+S.hist[EDS]=EDW;EDS=-1;EDW=null;save();render();return}
 if(t.dataset.dt){DET=(DET===+t.dataset.dt)?-1:+t.dataset.dt;render();return}
 if(t.dataset.dl){DEL=+t.dataset.dl;render();return}
 if(t.dataset.dy){S.hist.splice(+t.dataset.dy,1);DEL=-1;save();render();return}
@@ -475,7 +490,7 @@ function nav(){var n=document.getElementById("nav");
 n.innerHTML=["S","A","B","GA","GB","M","H"].map(function(k){return "<button data-tab='"+k+"' style='--c:"+TC[k]+"' class='"+(tab===k?"on":"")+"'>"+(k==="S"?"Start":TN[k])+"</button>"}).join("")}
 var RPI=null,RPT=[["10","Maximum, keine Wdh. mehr m\u00f6glich"],["9.5","Keine Wdh. mehr, evtl. etwas mehr Gewicht"],["9","1 Wdh. \u00fcbrig"],["8.5","1-2 Wdh. \u00fcbrig"],["8","2 Wdh. \u00fcbrig"],["7.5","2-3 Wdh. \u00fcbrig"],["7","3 Wdh. \u00fcbrig"],["6.5","3-4 Wdh. \u00fcbrig"],["6","4+ Wdh. \u00fcbrig, leicht"]];
 function rpHide(){var o=document.querySelector(".rpehint");if(o)o.remove()}
-document.addEventListener("focusin",function(ev){var t=ev.target;rpHide();if(t.matches&&t.matches("input[data-f='rpe']")){RPI=t;var d=document.createElement("div");d.className="rpehint";d.innerHTML="<b>RPE: Wie hart war der Satz?</b>"+RPT.map(function(x){return "<button data-rp='"+x[0]+"'><b>"+x[0]+"</b><span>"+x[1]+"</span></button>"}).join("");t.parentElement.insertAdjacentElement("afterend",d);try{d.scrollIntoView({block:"nearest"})}catch(e){}}});
+document.addEventListener("focusin",function(ev){var t=ev.target;rpHide();if(t.type==="number")setTimeout(function(){try{t.select()}catch(e){}},0);if(t.matches&&t.matches("input[data-f='rpe']")){RPI=t;var d=document.createElement("div");d.className="rpehint";d.innerHTML="<b>RPE: Wie hart war der Satz?</b>"+RPT.map(function(x){return "<button data-rp='"+x[0]+"'><b>"+x[0]+"</b><span>"+x[1]+"</span></button>"}).join("");t.parentElement.insertAdjacentElement("afterend",d);try{d.scrollIntoView({block:"nearest"})}catch(e){}}});
 document.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;if(!(a&&a.matches&&a.matches("input[data-f='rpe']")))rpHide()},200)});
 document.addEventListener("pointerdown",function(ev){if(ev.target.closest&&ev.target.closest(".rpehint"))ev.preventDefault()});
 document.addEventListener("change",function(ev){var t=ev.target;if(t.id==="gx"){GX=t.value;render();return}
