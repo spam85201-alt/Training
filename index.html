@@ -76,8 +76,11 @@ input[type=number],input[type=text]{width:100%;min-width:0;font:600 17px system-
 .item{flex-wrap:wrap}
 .row.done input{background:#dcefe2;border-color:#2f7a4f}
 .item.done{background:#dcefe2;border-radius:8px}
+.row.done input.miss{background:#f8d9d4;border-color:#c0503a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .row.done input,:root:not([data-theme="light"]) .item.done{background:#1f3a2b;border-color:#6cc08c}}
 :root[data-theme="dark"] .row.done input,:root[data-theme="dark"] .item.done{background:#1f3a2b;border-color:#6cc08c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .row.done input.miss{background:#4a2420;border-color:#e0786a}}
+:root[data-theme="dark"] .row.done input.miss{background:#4a2420;border-color:#e0786a}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
 .ovc{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;max-width:520px;width:100%;max-height:85vh;overflow:auto}
 .ovc ul{margin:0;padding-left:20px;line-height:1.5}
@@ -244,8 +247,9 @@ function moveHtml(e){return moveHtml0(e)+lkHtml(e)+colorHtml(e)}
 function moveHtml0(e){var bs="flex:1;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 0";return "<div class='nm' style='margin-top:6px'><button style='"+bs+"' data-mv='"+e.id+"|-1'>\u2191 nach oben</button><button style='"+bs+"' data-mv='"+e.id+"|1'>\u2193 nach unten</button></div>"+(e.x?"<div class='nm' style='margin-top:6px'><button style='"+bs+";color:#c0503a;border-color:#c0503a' data-xd='"+e.id+"'>\u00dcbung l\u00f6schen</button></div>":"")}
 function addExHtml(bi){if(ADD===bi){var lb="<span class='tgt' style='align-self:center'>";return "<div class='ex'><b>Neue \u00dcbung</b><div class='nm' style='margin-top:8px'><input type='text' placeholder='Name der \u00dcbung' value='"+esc(ADDV.n)+"' data-af='n'></div><div class='nm' style='margin-top:6px'>"+lb+"S\u00e4tze</span><input type='number' inputmode='numeric' value='"+ADDV.s+"' data-af='s'>"+lb+"Wdh.</span><input type='text' value='"+esc(ADDV.r)+"' data-af='r'>"+lb+"kg</span><input type='number' inputmode='decimal' step='0.5' value='"+ADDV.kg+"' data-af='kg'></div><label class='tgt' style='display:flex;gap:8px;align-items:center;margin-top:10px'><input type='checkbox' data-af='lk' "+(ADDV.lk?"checked":"")+" style='width:20px;height:20px'>Superset mit der vorherigen \u00dcbung verkn\u00fcpfen</label><div class='btns' style='margin-top:10px'><button data-axok='1'>Hinzuf\u00fcgen</button><button class='sm' data-axno='1'>Abbrechen</button></div></div>"}
 return "<button class='cta ghost' style='margin-top:0;padding:10px' data-ax='"+bi+"'>+ \u00dcbung hinzuf\u00fcgen</button>"}
-var VER="1.18";
+var VER="1.19";
 var LOG=[
+{v:"1.19",d:"27.12.2026",t:["Abgehakter Satz mit vergessenem Wert: Das leere Feld (kg, Wdh. oder RPE) wird hellrot. Sobald du den Wert einträgst, wird es hellgrün."]},
 {v:"1.18",d:"27.12.2026",t:["Verlauf: Gespeicherte Einheiten lassen sich mit „Bearbeiten“ korrigieren (Gewicht, Wiederholungen, RPE, Notiz, Sätze entfernen).","Beim Antippen eines Zahlenfelds wird der bisherige Wert markiert, du kannst direkt den neuen Wert tippen."]},
 {v:"1.17",d:"27.12.2026",t:["Farben angepasst: Mobility ist jetzt violett, Verlauf grau."]},
 {v:"1.16",d:"27.12.2026",t:["Neue Startseite beim Öffnen: zuletzt absolviertes Krafttraining mit Datum und Tagen seit dem Training, dazu sechs farbige Buttons.","Die untere Leiste ist farbig: A/B Home in Blau, A/B Gym in Orange, Mobility in Violett und Verlauf in Grau.","Supersätze haben eine eigene Farbe, die du über ✎ aus einer Farbpalette wählen kannst."]},
@@ -350,7 +354,11 @@ h+="<svg viewBox='0 0 "+W+" "+H+"' style='width:100%;margin-top:8px'><polyline f
 return h+"<div class='tgt'>"+(P[n-1].k?"Gesch\u00e4tztes Maximum (1RM) in kg":"Wiederholungen")+"</div></div>"}
 function backupHtml(){return "<h2>Daten</h2><button class='cta ghost' id='bk'>Backup herunterladen</button><label class='cta ghost' style='text-align:center'>Backup einspielen<input type='file' accept='.json,application/json' id='imp' hidden></label><button class='cta ghost' id='cyc'>Deload-Zyklus neu starten (Woche 1)</button><button class='cta ghost' id='news0'>Was ist neu? (Versionsverlauf)</button><div class='tgt' style='margin-top:8px'>FORGE Version "+VER+"</div><div class='tgt' style='margin-top:8px'>Letztes Backup: "+(S.bk||"noch keins")+"</div>"}
 function backup(){var b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="training-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();S.bk=new Date().toLocaleDateString("de-DE");save();render()}
-function render(){
+function rowChk(r){var d=r.classList.contains("done"),ins=r.querySelectorAll("input");for(var i=0;i<ins.length;i++)ins[i].classList.toggle("miss",d&&ins[i].value==="")}
+function fixRows(){var rs=document.querySelectorAll(".row.done");for(var i=0;i<rs.length;i++)rowChk(rs[i])}
+document.addEventListener("input",function(ev){var t=ev.target;if(t.dataset&&t.dataset.e&&t.parentElement)rowChk(t.parentElement)});
+function render(){render0();fixRows()}
+function render0(){
 var app=document.getElementById("app");
 if(tab==="S"){return renderStart(app)}
 if(tab==="H"){return renderHist(app)}
@@ -447,7 +455,7 @@ if(t.dataset.ed){EDIT=t.dataset.ed;render();var q=document.querySelector("input[
 if(t.dataset.ok){EDIT=null;render();return}
 if(t.dataset.rt){rtAct(t.dataset.rt);return}
 if(t.dataset.tm){tmAct(t.dataset.tm);return}
-if(t.dataset.d){var r=D.ex[t.dataset.e][+t.dataset.i];mark();r.done=!r.done;if(r.done)restCheck(t.dataset.e,+t.dataset.i);t.parentElement.classList.toggle("done",!!r.done);
+if(t.dataset.d){var r=D.ex[t.dataset.e][+t.dataset.i];mark();r.done=!r.done;if(r.done)restCheck(t.dataset.e,+t.dataset.i);t.parentElement.classList.toggle("done",!!r.done);rowChk(t.parentElement);
 if(r.done&&r.kg==null){var inp=document.querySelector("input[data-e='"+t.dataset.e+"'][data-i='"+t.dataset.i+"'][data-f='kg']");r.kg=parseFloat(inp.value)}
 save();t.classList.toggle("on");return}
 if(t.dataset.c){mark();D.ck[t.dataset.c]=!D.ck[t.dataset.c];save();t.classList.toggle("on");t.parentElement.classList.toggle("done",!!D.ck[t.dataset.c]);return}
