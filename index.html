@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Persönliche Trainings-App für zwei Krafttage (Kraft A und B) und eine Mobility-Einheit. Man trägt pro Satz Gewicht, Wiederholungen und RPE ein, hakt Metcon-Runden ab und sieht den Verlauf. Ähnlich wie die App Strong, aber auf den eigenen Plan zugeschnitten.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1f7a6d">
+<meta name="theme-color" content="#1d3b8b">
 <link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#eceee9;--card:#fbfbf8;--ink:#1c2420;--mute:#66706a;--line:#d3d8d1;--acc:#2d5b86;--accink:#fff;--ok:#2f7a4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -221,8 +221,9 @@ function moveHtml(e){return moveHtml0(e)+lkHtml(e)}
 function moveHtml0(e){var bs="flex:1;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 0";return "<div class='nm' style='margin-top:6px'><button style='"+bs+"' data-mv='"+e.id+"|-1'>\u2191 nach oben</button><button style='"+bs+"' data-mv='"+e.id+"|1'>\u2193 nach unten</button></div>"+(e.x?"<div class='nm' style='margin-top:6px'><button style='"+bs+";color:#c0503a;border-color:#c0503a' data-xd='"+e.id+"'>\u00dcbung l\u00f6schen</button></div>":"")}
 function addExHtml(bi){if(ADD===bi){var lb="<span class='tgt' style='align-self:center'>";return "<div class='ex'><b>Neue \u00dcbung</b><div class='nm' style='margin-top:8px'><input type='text' placeholder='Name der \u00dcbung' value='"+esc(ADDV.n)+"' data-af='n'></div><div class='nm' style='margin-top:6px'>"+lb+"S\u00e4tze</span><input type='number' inputmode='numeric' value='"+ADDV.s+"' data-af='s'>"+lb+"Wdh.</span><input type='text' value='"+esc(ADDV.r)+"' data-af='r'>"+lb+"kg</span><input type='number' inputmode='decimal' step='0.5' value='"+ADDV.kg+"' data-af='kg'></div><label class='tgt' style='display:flex;gap:8px;align-items:center;margin-top:10px'><input type='checkbox' data-af='lk' "+(ADDV.lk?"checked":"")+" style='width:20px;height:20px'>Superset mit der vorherigen \u00dcbung verkn\u00fcpfen</label><div class='btns' style='margin-top:10px'><button data-axok='1'>Hinzuf\u00fcgen</button><button class='sm' data-axno='1'>Abbrechen</button></div></div>"}
 return "<button class='cta ghost' style='margin-top:0;padding:10px' data-ax='"+bi+"'>+ \u00dcbung hinzuf\u00fcgen</button>"}
-var VER="1.11";
+var VER="1.12";
 var LOG=[
+{v:"1.12",d:"27.12.2026",t:["Neues App-Icon: Buchstabe F in Orange auf Blau."]},
 {v:"1.11",d:"27.12.2026",t:["Mobility: Der Timer jeder Übung lässt sich mit ✕ entfernen und über „+ Timer“ wieder einblenden."]},
 {v:"1.10",d:"27.12.2026",t:["Metcon: Beim Beenden wird nochmals nachgefragt.","Metcon: Am Schluss steht zusätzlich die durchschnittliche Zeit pro Runde (Pace), auch im Verlauf."]},
 {v:"1.9",d:"27.12.2026",t:["Neu: Nach einem Update erscheint dieses Fenster mit den Neuerungen.","Neu: Unter „Verlauf“ findest du den Versionsverlauf („Was ist neu?“)."]},
