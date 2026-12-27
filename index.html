@@ -66,6 +66,13 @@ input[type=number],input[type=text]{width:100%;min-width:0;font:600 17px system-
 .nm{display:flex;gap:8px}
 .nm input{text-align:left}
 .item{flex-wrap:wrap}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+.ovc{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;max-width:520px;width:100%;max-height:85vh;overflow:auto}
+.ovc ul{margin:0;padding-left:20px;line-height:1.5}
+.edb{display:inline-block;margin-top:10px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--mute);font:600 14px system-ui,sans-serif}
+.nh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.nh b{flex:1}
+.nh .ed{flex:none;margin:0;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--mute);font:600 15px system-ui,sans-serif}
 .mt{flex-basis:100%;display:flex;align-items:center;gap:8px;padding-left:54px}
 .ex>.mt{padding-left:0;margin-top:10px}
 .mt input{width:72px}
@@ -177,12 +184,12 @@ function mcList(b,bi){return(S.mcl&&S.mcl[tab+bi])||b.list||b.checks}
 function mcItems(b,bi){var k=tab+bi,L=mcList(b,bi),h="";
 if(EDITMC===k){L.forEach(function(x,i){h+="<div class='nm' style='margin-bottom:6px'><input type='text' value='"+esc(x)+"' data-mi='"+k+"' data-ix='"+i+"'><button data-md='"+k+"' data-ix='"+i+"' style='background:none;border:1px solid var(--line);color:var(--ink)'>\u2715</button></div>"});
 h+="<button class='cta ghost' style='margin-top:4px;padding:10px' data-ma='"+k+"'>+ \u00dcbung hinzuf\u00fcgen</button><button class='cta' style='margin-top:8px;padding:12px' data-mdone='1'>Fertig</button>"}
-else{L.forEach(function(x){h+="<div class='tgt' style='color:var(--ink)'>"+esc(x)+"</div>"});h+="<button class='ed' data-me='"+k+"'>\u270e \u00dcbungen \u00e4ndern</button>"}
+else{L.forEach(function(x){h+="<div class='tgt' style='color:var(--ink)'>"+esc(x)+"</div>"});h+="<button class='edb' data-me='"+k+"'>\u270e \u00dcbungen \u00e4ndern</button>"}
 return h}
 function dn(id){return(S.names&&S.names[id])||exById(id).n}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function nameHtml(e){if(EDIT===e.id)return "<div class='nm'><input type='text' value='"+esc(dn(e.id))+"' placeholder='\u00dcbungsname' data-nm='"+e.id+"'><button data-ok='1'>OK</button></div><div class='nm' style='margin-top:6px'><span class='tgt' style='align-self:center'>S\u00e4tze</span><input type='number' inputmode='numeric' min='1' max='10' value='"+getS(e)+"' data-cs='"+e.id+"' data-cf='s'><span class='tgt' style='align-self:center'>Wdh.</span><input type='text' value='"+esc(getR(e))+"' data-cs='"+e.id+"' data-cf='r'></div>"+moveHtml(e);
-return "<b>"+esc(dn(e.id))+"</b><button class='ed' data-ed='"+e.id+"' aria-label='Name \u00e4ndern'>\u270e</button>"}
+return "<div class='nh'><b>"+esc(dn(e.id))+"</b><button class='ed' data-ed='"+e.id+"' aria-label='Name \u00e4ndern'>\u270e</button></div>"}
 function restDef(b){if(b.rest!=null)return b.rest;var m=/(\d+)(?:-(\d+))?\s*(Min|Sek)\s*Pause/.exec(b.t);if(!m)return 0;var a=+m[1],z=m[2]?+m[2]:a,v=(a+z)/2;return Math.round(m[3]==="Min"?v*60:v)}
 function restOf(b,bi){var v=S.rest&&S.rest[tab+bi];return v!=null?v:restDef(b)}
 function restCheck(id,i){var D=dr(),bs=PLAN[tab].blocks;for(var bi=0;bi<bs.length;bi++){var b=bs[bi];if(!b.ex||!bex(b,bi).some(function(e){return e.id===id}))continue;
@@ -214,6 +221,26 @@ function moveHtml(e){return moveHtml0(e)+lkHtml(e)}
 function moveHtml0(e){var bs="flex:1;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 0";return "<div class='nm' style='margin-top:6px'><button style='"+bs+"' data-mv='"+e.id+"|-1'>\u2191 nach oben</button><button style='"+bs+"' data-mv='"+e.id+"|1'>\u2193 nach unten</button></div>"+(e.x?"<div class='nm' style='margin-top:6px'><button style='"+bs+";color:#c0503a;border-color:#c0503a' data-xd='"+e.id+"'>\u00dcbung l\u00f6schen</button></div>":"")}
 function addExHtml(bi){if(ADD===bi){var lb="<span class='tgt' style='align-self:center'>";return "<div class='ex'><b>Neue \u00dcbung</b><div class='nm' style='margin-top:8px'><input type='text' placeholder='Name der \u00dcbung' value='"+esc(ADDV.n)+"' data-af='n'></div><div class='nm' style='margin-top:6px'>"+lb+"S\u00e4tze</span><input type='number' inputmode='numeric' value='"+ADDV.s+"' data-af='s'>"+lb+"Wdh.</span><input type='text' value='"+esc(ADDV.r)+"' data-af='r'>"+lb+"kg</span><input type='number' inputmode='decimal' step='0.5' value='"+ADDV.kg+"' data-af='kg'></div><label class='tgt' style='display:flex;gap:8px;align-items:center;margin-top:10px'><input type='checkbox' data-af='lk' "+(ADDV.lk?"checked":"")+" style='width:20px;height:20px'>Superset mit der vorherigen \u00dcbung verkn\u00fcpfen</label><div class='btns' style='margin-top:10px'><button data-axok='1'>Hinzuf\u00fcgen</button><button class='sm' data-axno='1'>Abbrechen</button></div></div>"}
 return "<button class='cta ghost' style='margin-top:0;padding:10px' data-ax='"+bi+"'>+ \u00dcbung hinzuf\u00fcgen</button>"}
+var VER="1.9";
+var LOG=[
+{v:"1.9",d:"27.12.2026",t:["Neu: Nach einem Update erscheint dieses Fenster mit den Neuerungen.","Neu: Unter „Verlauf“ findest du den Versionsverlauf („Was ist neu?“)."]},
+{v:"1.8",d:"Dezember 2026",t:["Fehler behoben: Der Button zum Ändern von Aufwärmen und Metcon funktionierte nach einer Änderung nicht mehr.","Die Buttons zum Ändern sind dezent eingerahmt, der Stift bei den Kraftübungen sitzt rechts."]},
+{v:"1.7",d:"Dezember 2026",t:["Mobility: Jede Übung hat einen Timer, den du selbst startest und dessen Zeit du ändern kannst."]},
+{v:"1.6",d:"Dezember 2026",t:["Neue Trainings: Kraft A Gym und Kraft B Gym."]},
+{v:"1.5",d:"Dezember 2026",t:["Zusätzliche Sätze und eigene Übungen hinzufügen.","Übungen innerhalb eines Blocks verschieben.","Übungen zu Supersätzen verknüpfen: Die Pause startet nach der letzten Übung."]},
+{v:"1.4",d:"Dezember 2026",t:["Neuer Name FORGE und neues Icon.","Einheiten im Verlauf löschen.","Beim Abschließen eines Trainings wird nochmals nachgefragt."]},
+{v:"1.3",d:"Dezember 2026",t:["Steigerungsvorschlag, Fortschritts-Grafik und Notiz pro Einheit.","Sätze und Wiederholungen pro Übung änderbar.","Wochenzähler mit Deload-Hinweis und Backup (Export und Import)."]},
+{v:"1.2",d:"Dezember 2026",t:["RPE-Hilfe mit Erklärung von 6 bis 10.","Töne im Pausen-Timer (zwei Pings, dann Glocke)."]},
+{v:"1.1",d:"Dezember 2026",t:["Pausen-Timer nach Satz oder Superset, Trainings-Timer und Metcon-Timer mit Rundenzeiten.","Aufwärmen, Metcon und Mobility änderbar."]},
+{v:"1.0",d:"Dezember 2026",t:["Erste Version: Kraft A und B, Mobility, Verlauf mit Gewicht, Wiederholungen und RPE."]}
+];
+function showNews(list,mark){var o=document.getElementById("news");if(o)o.remove();o=document.createElement("div");o.id="news";o.className="ov";
+o.innerHTML="<div class='ovc'><h1 style='margin-top:0'>Neu in FORGE</h1>"+list.map(function(x){return "<h2 style='margin:14px 0 6px'>Version "+x.v+" \u00b7 "+x.d+"</h2><ul>"+x.t.map(function(t){return "<li>"+esc(t)+"</li>"}).join("")+"</ul>"}).join("")+"<button class='cta' id='newsok'>Verstanden</button></div>";
+document.body.appendChild(o);document.getElementById("newsok").onclick=function(){if(mark){S.seen=VER;save()}o.remove()}}
+function startNews(){var s=S.seen;if(s===VER)return;
+if(!s){var used=S.hist.length||Object.keys(S.draft||{}).length;if(!used){S.seen=VER;save();return}s="1.8"}
+var n=LOG.length;for(var i=0;i<LOG.length;i++)if(LOG[i].v===s){n=i;break}
+var list=LOG.slice(0,n);if(!list.length){S.seen=VER;save();return}showNews(list,true)}
 var MT=null;
 function ensureAC(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
 function mtSec(t){if(S.mtime&&S.mtime[t]!=null)return S.mtime[t];var m=/(\d+)\s*Sek/.exec(t);if(m)return+m[1];m=/(\d+)\s*Min/.exec(t);if(m)return m[1]*60;return 30}
@@ -254,7 +281,7 @@ h+="<svg viewBox='0 0 "+W+" "+H+"' style='width:100%;margin-top:8px'><polyline f
 "<text x='2' y='"+(pt+4)+"' font-size='10' style='fill:var(--mute)'>"+Math.round(mx*10)/10+"</text><text x='2' y='"+(H-pb)+"' font-size='10' style='fill:var(--mute)'>"+Math.round(mn*10)/10+"</text>"+
 "<text x='"+pl+"' y='"+(H-4)+"' font-size='10' style='fill:var(--mute)'>"+P[0].d.slice(0,5)+"</text><text x='"+(W-pr)+"' y='"+(H-4)+"' font-size='10' text-anchor='end' style='fill:var(--mute)'>"+P[n-1].d.slice(0,5)+"</text></svg>";
 return h+"<div class='tgt'>"+(P[n-1].k?"Gesch\u00e4tztes Maximum (1RM) in kg":"Wiederholungen")+"</div></div>"}
-function backupHtml(){return "<h2>Daten</h2><button class='cta ghost' id='bk'>Backup herunterladen</button><label class='cta ghost' style='text-align:center'>Backup einspielen<input type='file' accept='.json,application/json' id='imp' hidden></label><button class='cta ghost' id='cyc'>Deload-Zyklus neu starten (Woche 1)</button><div class='tgt' style='margin-top:8px'>Letztes Backup: "+(S.bk||"noch keins")+"</div>"}
+function backupHtml(){return "<h2>Daten</h2><button class='cta ghost' id='bk'>Backup herunterladen</button><label class='cta ghost' style='text-align:center'>Backup einspielen<input type='file' accept='.json,application/json' id='imp' hidden></label><button class='cta ghost' id='cyc'>Deload-Zyklus neu starten (Woche 1)</button><button class='cta ghost' id='news0'>Was ist neu? (Versionsverlauf)</button><div class='tgt' style='margin-top:8px'>FORGE Version "+VER+"</div><div class='tgt' style='margin-top:8px'>Letztes Backup: "+(S.bk||"noch keins")+"</div>"}
 function backup(){var b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="training-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();S.bk=new Date().toLocaleDateString("de-DE");save();render()}
 function render(){
 var app=document.getElementById("app");
@@ -285,7 +312,7 @@ h+=mcHtml(b);
 h+="</div>"}
 if(b.checks){var ck=tab+bi;h+="<div class='ex'>";
 if(EDITMC===ck){h+=mcItems(b,bi)}
-else{h+=mcList(b,bi).map(function(x,i){var k="c"+bi+"_"+i;return "<div class='item'><button class='chk"+(D.ck[k]?" on":"")+"' data-c='"+k+"'>\u2713</button><span style='flex:1'>"+esc(x)+"</span>"+(tab==="M"?mtHtml(x,bi+"_"+i):"")+"</div>"}).join("")+"<button class='ed' data-me='"+ck+"'>\u270e \u00dcbungen/Zeiten \u00e4ndern</button>"}
+else{h+=mcList(b,bi).map(function(x,i){var k="c"+bi+"_"+i;return "<div class='item'><button class='chk"+(D.ck[k]?" on":"")+"' data-c='"+k+"'>\u2713</button><span style='flex:1'>"+esc(x)+"</span>"+(tab==="M"?mtHtml(x,bi+"_"+i):"")+"</div>"}).join("")+"<button class='edb' data-me='"+ck+"'>\u270e \u00dcbungen/Zeiten \u00e4ndern</button>"}
 h+="</div>"}
 });
 h+="<h2>Notiz zur Einheit</h2><textarea data-note rows='3' placeholder='z. B. Schlaf, Befinden, R\u00fccken \u2026'>"+esc(D.note||"")+"</textarea>";
@@ -327,7 +354,7 @@ save();
 document.addEventListener("click",function(ev){
 var t=ev.target,D=dr();
 var rb=t.closest&&t.closest("[data-rp]");if(rb){if(RPI){RPI.value=rb.dataset.rp;RPI.dispatchEvent(new Event("input",{bubbles:true}));RPI.blur()}rpHide();return}
-if(t.dataset.me){var k=t.dataset.me;S.mcl=S.mcl||{};if(!S.mcl[k])var bk=PLAN[tab].blocks[+k.slice(tab.length)];S.mcl[k]=(bk.list||bk.checks).slice();EDITMC=k;render();return}
+if(t.dataset.me){var k=t.dataset.me;S.mcl=S.mcl||{};if(!S.mcl[k]){var bk=PLAN[tab].blocks[+k.slice(tab.length)];S.mcl[k]=(bk.list||bk.checks).slice()}EDITMC=k;render();return}
 if(t.dataset.md){S.mcl[t.dataset.md].splice(+t.dataset.ix,1);save();render();return}
 if(t.dataset.ma){S.mcl[t.dataset.ma].push("");save();render();var ii=document.querySelectorAll("input[data-mi]");if(ii.length)ii[ii.length-1].focus();return}
 if(t.dataset.mdone){S.mcl[EDITMC]=S.mcl[EDITMC].filter(function(x){return x.trim()});save();EDITMC=null;render();return}
@@ -355,6 +382,7 @@ if(t.dataset.dl){DEL=+t.dataset.dl;render();return}
 if(t.dataset.dy){S.hist.splice(+t.dataset.dy,1);DEL=-1;save();render();return}
 if(t.dataset.dn){DEL=-1;render();return}
 if(t.id==="bk"){backup();return}
+if(t.id==="news0"){showNews(LOG,false);return}
 if(t.id==="cyc"){S.cyc=Date.now();save();t.textContent="Neu gestartet \u2713";return}
 if(t.id==="cp"){var txt=S.hist.map(function(s){return histText(s).replace(/<\/?b>/g,"")}).join("\n\n");
 try{navigator.clipboard.writeText(txt);t.textContent="Kopiert ✓"}catch(e){t.textContent="Kopieren nicht möglich"}}
@@ -383,7 +411,7 @@ document.addEventListener("focusout",function(){setTimeout(function(){var a=docu
 document.addEventListener("pointerdown",function(ev){if(ev.target.closest&&ev.target.closest(".rpehint"))ev.preventDefault()});
 document.addEventListener("change",function(ev){var t=ev.target;if(t.id==="gx"){GX=t.value;render();return}
 if(t.id==="imp"&&t.files[0]){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.hist))throw 0;if(confirm("Aktuelle Daten durch das Backup ersetzen?")){S=d;save();location.reload()}}catch(e){alert("Datei nicht lesbar")}};r.readAsText(t.files[0])}});
-nav();render();drawRest();
+nav();render();drawRest();startNews();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>
