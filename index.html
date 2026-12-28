@@ -264,8 +264,9 @@ function moveHtml(e){return moveHtml0(e)+lkHtml(e)+colorHtml(e)}
 function moveHtml0(e){var bs="flex:1;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 0";return "<div class='nm' style='margin-top:6px'><button style='"+bs+"' data-mv='"+e.id+"|-1'>\u2191 nach oben</button><button style='"+bs+"' data-mv='"+e.id+"|1'>\u2193 nach unten</button></div>"+(e.x?"<div class='nm' style='margin-top:6px'><button style='"+bs+";color:#c0503a;border-color:#c0503a' data-xd='"+e.id+"'>\u00dcbung l\u00f6schen</button></div>":"")}
 function addExHtml(bi){if(ADD===bi){var lb="<span class='tgt' style='align-self:center'>";return "<div class='ex'><b>Neue \u00dcbung</b><div class='nm' style='margin-top:8px'><input type='text' placeholder='Name der \u00dcbung' value='"+esc(ADDV.n)+"' data-af='n'></div><div class='nm' style='margin-top:6px'>"+lb+"S\u00e4tze</span><input type='number' inputmode='numeric' value='"+ADDV.s+"' data-af='s'>"+lb+"Wdh.</span><input type='text' value='"+esc(ADDV.r)+"' data-af='r'>"+lb+"kg</span><input type='number' inputmode='decimal' step='0.5' value='"+ADDV.kg+"' data-af='kg'></div><label class='tgt' style='display:flex;gap:8px;align-items:center;margin-top:10px'><input type='checkbox' data-af='lk' "+(ADDV.lk?"checked":"")+" style='width:20px;height:20px'>Superset mit der vorherigen \u00dcbung verkn\u00fcpfen</label><div class='btns' style='margin-top:10px'><button data-axok='1'>Hinzuf\u00fcgen</button><button class='sm' data-axno='1'>Abbrechen</button></div></div>"}
 return "<button class='cta ghost' style='margin-top:0;padding:10px' data-ax='"+bi+"'>+ \u00dcbung hinzuf\u00fcgen</button>"}
-var VER="1.22";
+var VER="1.23";
 var LOG=[
+{v:"1.23",d:"27.12.2026",t:["Metcon-Block lässt sich in den Krafttrainings löschen (mit Rückfrage) und über „+ Metcon wieder hinzufügen“ zurückholen."]},
 {v:"1.22",d:"27.12.2026",t:["Backup-Erinnerung auf der Startseite, wenn das letzte Backup älter als 14 Tage ist. Das Backup lässt sich über das Teilen-Menü in die Cloud speichern.","Steigerungsvorschlag mit „Übernehmen“: trägt das Gewicht in die offenen Sätze ein.","Rekorde: Neue Bestwerte (geschätztes Maximum) erscheinen im Gratulationsfenster und im Verlauf.","Wochenziel für Kraft und Mobility mit Fortschritt und Serie, die Ziele sind in den Einstellungen änderbar.","Einstellungen: Hell, Dunkel oder Auto sowie sieben Farbthemen."]},
 {v:"1.21",d:"27.12.2026",t:["Feuerwerk nach dem Training: Es gibt mehr Explosionen, einige hinter und einige vor dem Fenster, oben und unten verteilt."]},
 {v:"1.20",d:"27.12.2026",t:["Nach dem Abschluss eines Trainings erscheint ein Gratulationsfenster mit einem zufälligen Spruch und einem dezenten Feuerwerk. Mit „Weiter“ gelangst du zur Startseite."]},
@@ -297,7 +298,7 @@ function startNews(){var s=S.seen;if(s===VER)return;
 if(!s){var used=S.hist.length||Object.keys(S.draft||{}).length;if(!used){S.seen=VER;save();return}s="1.8"}
 var n=LOG.length;for(var i=0;i<LOG.length;i++)if(LOG[i].v===s){n=i;break}
 var list=LOG.slice(0,n);if(!list.length){S.seen=VER;save();return}showNews(list,true)}
-var MT=null,MCSTOP=false;
+var MT=null,MCSTOP=false,MCDEL="";
 function ensureAC(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
 function mtSec(t){if(S.mtime&&S.mtime[t]!=null)return S.mtime[t];var m=/(\d+)\s*Sek/.exec(t);if(m)return+m[1];m=/(\d+)\s*Min/.exec(t);if(m)return m[1]*60;return 30}
 function mtTxt(id){if(id.slice(0,2)==="e_")return "ex:"+id.slice(2);var p=id.split("_"),b=PLAN[tab].blocks[+p[0]];return mcList(b,+p[0])[+p[1]]}
@@ -363,11 +364,13 @@ requestAnimationFrame(frame)}
 function sessVal(l){var k=l.some(function(x){return+x.kg>0}),m=0;l.forEach(function(x){var kg=+x.kg||0,rp=+x.reps||0;m=Math.max(m,k?(kg>0?kg*(1+rp/30):0):rp)});return{v:m,k:k}}
 function prList(s){var o=[];for(var id in s.ex){var cu=sessVal(s.ex[id]),pv=pts(id).filter(function(p){return p.k===cu.k});if(!pv.length||!(cu.v>0))continue;var mx=Math.max.apply(null,pv.map(function(p){return p.v}));if(cu.v>mx+0.01)o.push((s.nm&&s.nm[id])||dn(id))}return o}
 function sv(t){var m=/Vorschlag: ([\d,]+) kg/.exec(t);return m?m[1].replace(",","."):""}
+function mcDelHtml(k){if(MCDEL===k)return "<div class='btns' style='margin-top:14px'><button style='background:#c0503a' data-mdy='"+k+"'>Metcon wirklich l\u00f6schen?</button><button class='sm' data-mdn='1'>Abbrechen</button></div>";
+return "<button class='del' data-mdl='"+k+"'>Metcon l\u00f6schen</button>"}
 function mark(){var D=dr();if(!D.t0)D.t0=Date.now()}
 function hm(ms){return new Date(ms).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
 function doneInfo(D,mc){var P=PLAN[tab],o={},lg=function(id){var e=exById(id),a=D.ex[id]||[];return e&&a.slice(0,getS(e)).some(function(r){return r&&(r.done||r.reps)})};
 var kb=[],pb=[],wi=-1,hasMc=false;
-P.blocks.forEach(function(b,bi){if(b.list)hasMc=true;if(b===WU)wi=bi;if(!b.ex)return;var ids=bex(b,bi).map(function(e){return e.id});if(/^Pump/.test(b.t))pb.push(ids);else kb.push(ids)});
+P.blocks.forEach(function(b,bi){if(b.list&&!(S.hide&&S.hide[tab+bi]))hasMc=true;if(b===WU)wi=bi;if(!b.ex)return;var ids=bex(b,bi).map(function(e){return e.id});if(/^Pump/.test(b.t))pb.push(ids);else kb.push(ids)});
 function ck(p){return Object.keys(D.ck||{}).some(function(k){return D.ck[k]&&k.indexOf(p)===0})}
 if(tab==="M"){o.mob=(ck("c")||kb.some(function(ids){return ids.some(lg)}))?1:0;return o}
 if(wi>=0)o.warm=ck("c"+wi+"_")?1:0;
@@ -419,6 +422,7 @@ if(tab==="S"){return renderStart(app)}
 if(tab==="H"){return renderHist(app)}
 var P=PLAN[tab],D=dr(),h=barHtml(D)+"<h1>"+P.title+"</h1><div class='sub'>"+P.sub+"</div>"+(tab==="M"?"":weekHtml());
 P.blocks.forEach(function(b,bi){
+if(b.list&&S.hide&&S.hide[tab+bi])return;
 h+="<h2>"+b.t+"</h2>";
 if(b.ex&&(restDef(b)>0||(S.rest&&S.rest[tab+bi]!=null)))h+="<div class='restset'>Pause nach jedem Satz/jeder Runde <input type='number' inputmode='numeric' step='15' min='0' value='"+restOf(b,bi)+"' data-rb='"+bi+"'> Sek</div>";
 var gm={},gc={};if(b.ex)grp(b,bi).forEach(function(g){var cl=gcol(g);g.forEach(function(e){gm[e.id]=g.length;gc[e.id]=cl})});
@@ -439,13 +443,14 @@ h+=(tab==="M"?mtHtml("ex:"+e.id,"e_"+e.id):"");
 h+="<div class='btns' style='margin-top:10px'><button class='sm' style='padding:8px' data-sa='"+e.id+"'>+ Satz</button>"+(getS(e)>1?"<button class='sm' style='padding:8px' data-sr='"+e.id+"'>\u2212 Satz</button>":"")+"</div></div>";});
 if(b.ex&&tab!=="M")h+=addExHtml(bi);
 if(b.list){h+="<div class='ex'>"+mcItems(b,bi);
-h+=mcHtml(b);
+h+=mcHtml(b)+mcDelHtml(tab+bi);
 h+="</div>"}
 if(b.checks){var ck=tab+bi;h+="<div class='ex'>";
 if(EDITMC===ck){h+=mcItems(b,bi)}
 else{h+=mcList(b,bi).map(function(x,i){var k="c"+bi+"_"+i;return "<div class='item"+(D.ck[k]?" done":"")+"'><button class='chk"+(D.ck[k]?" on":"")+"' data-c='"+k+"'>\u2713</button><span style='flex:1'>"+esc(x)+"</span>"+(tab==="M"?mtHtml(x,bi+"_"+i):"")+"</div>"}).join("")+"<button class='edb' data-me='"+ck+"'>\u270e \u00dcbungen/Zeiten \u00e4ndern</button>"}
 h+="</div>"}
 });
+P.blocks.forEach(function(b,bi){if(b.list&&S.hide&&S.hide[tab+bi])h+="<button class='cta ghost' data-mrs='"+(tab+bi)+"'>+ Metcon wieder hinzuf\u00fcgen</button>"});
 h+="<h2>Notiz zur Einheit</h2><textarea data-note rows='3' placeholder='z. B. Schlaf, Befinden, R\u00fccken \u2026'>"+esc(D.note||"")+"</textarea>";
 h+=FINC?"<button class='cta' id='fin2'>Training wirklich beenden?</button><button class='cta ghost' id='fin0'>Nein, weitermachen</button>":"<button class='cta' id='fin'>Training abschließen</button>";
 app.innerHTML=h;
@@ -516,10 +521,14 @@ if(t.dataset.d){var r=D.ex[t.dataset.e][+t.dataset.i];mark();r.done=!r.done;if(r
 if(r.done&&r.kg==null){var inp=document.querySelector("input[data-e='"+t.dataset.e+"'][data-i='"+t.dataset.i+"'][data-f='kg']");r.kg=parseFloat(inp.value)}
 save();t.classList.toggle("on");return}
 if(t.dataset.c){mark();D.ck[t.dataset.c]=!D.ck[t.dataset.c];save();t.classList.toggle("on");t.parentElement.classList.toggle("done",!!D.ck[t.dataset.c]);return}
-if(t.dataset.tab){FINC=false;DEL=-1;ADD=-1;MCSTOP=false;EDS=-1;EDW=null;tab=t.dataset.tab;nav();render();window.scrollTo(0,0);return}
+if(t.dataset.tab){FINC=false;DEL=-1;ADD=-1;MCSTOP=false;EDS=-1;EDW=null;MCDEL="";tab=t.dataset.tab;nav();render();window.scrollTo(0,0);return}
 if(t.id==="fin"){FINC=true;render();window.scrollTo(0,document.body.scrollHeight);return}
 if(t.id==="fin0"){FINC=false;render();return}
 if(t.id==="fin2"){finish();return}
+if(t.dataset.mdl){MCDEL=t.dataset.mdl;render();return}
+if(t.dataset.mdn){MCDEL="";render();return}
+if(t.dataset.mdy){S.hide=S.hide||{};S.hide[t.dataset.mdy]=true;MCDEL="";save();render();return}
+if(t.dataset.mrs){if(S.hide)delete S.hide[t.dataset.mrs];save();render();return}
 if(t.dataset.sv){var sp=t.dataset.sv.split("|"),wv=parseFloat(sp[1]);if(!isNaN(wv)){var D2=dr(),e2=exById(sp[0]),rows=D2.ex[sp[0]]||(D2.ex[sp[0]]=[]);for(var q=0;q<getS(e2);q++){var rr=rows[q]||(rows[q]={});if(!rr.done)rr.kg=wv}save();render()}return}
 if(t.dataset.bkn){backup();return}
 if(t.dataset.md2){S.mode=t.dataset.md2;save();applyTheme();render();return}
