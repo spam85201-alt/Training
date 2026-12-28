@@ -247,8 +247,10 @@ function moveHtml(e){return moveHtml0(e)+lkHtml(e)+colorHtml(e)}
 function moveHtml0(e){var bs="flex:1;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 0";return "<div class='nm' style='margin-top:6px'><button style='"+bs+"' data-mv='"+e.id+"|-1'>\u2191 nach oben</button><button style='"+bs+"' data-mv='"+e.id+"|1'>\u2193 nach unten</button></div>"+(e.x?"<div class='nm' style='margin-top:6px'><button style='"+bs+";color:#c0503a;border-color:#c0503a' data-xd='"+e.id+"'>\u00dcbung l\u00f6schen</button></div>":"")}
 function addExHtml(bi){if(ADD===bi){var lb="<span class='tgt' style='align-self:center'>";return "<div class='ex'><b>Neue \u00dcbung</b><div class='nm' style='margin-top:8px'><input type='text' placeholder='Name der \u00dcbung' value='"+esc(ADDV.n)+"' data-af='n'></div><div class='nm' style='margin-top:6px'>"+lb+"S\u00e4tze</span><input type='number' inputmode='numeric' value='"+ADDV.s+"' data-af='s'>"+lb+"Wdh.</span><input type='text' value='"+esc(ADDV.r)+"' data-af='r'>"+lb+"kg</span><input type='number' inputmode='decimal' step='0.5' value='"+ADDV.kg+"' data-af='kg'></div><label class='tgt' style='display:flex;gap:8px;align-items:center;margin-top:10px'><input type='checkbox' data-af='lk' "+(ADDV.lk?"checked":"")+" style='width:20px;height:20px'>Superset mit der vorherigen \u00dcbung verkn\u00fcpfen</label><div class='btns' style='margin-top:10px'><button data-axok='1'>Hinzuf\u00fcgen</button><button class='sm' data-axno='1'>Abbrechen</button></div></div>"}
 return "<button class='cta ghost' style='margin-top:0;padding:10px' data-ax='"+bi+"'>+ \u00dcbung hinzuf\u00fcgen</button>"}
-var VER="1.19";
+var VER="1.21";
 var LOG=[
+{v:"1.21",d:"27.12.2026",t:["Feuerwerk nach dem Training: Es gibt mehr Explosionen, einige hinter und einige vor dem Fenster, oben und unten verteilt."]},
+{v:"1.20",d:"27.12.2026",t:["Nach dem Abschluss eines Trainings erscheint ein Gratulationsfenster mit einem zufälligen Spruch und einem dezenten Feuerwerk. Mit „Weiter“ gelangst du zur Startseite."]},
 {v:"1.19",d:"27.12.2026",t:["Abgehakter Satz mit vergessenem Wert: Das leere Feld (kg, Wdh. oder RPE) wird hellrot. Sobald du den Wert einträgst, wird es hellgrün."]},
 {v:"1.18",d:"27.12.2026",t:["Verlauf: Gespeicherte Einheiten lassen sich mit „Bearbeiten“ korrigieren (Gewicht, Wiederholungen, RPE, Notiz, Sätze entfernen).","Beim Antippen eines Zahlenfelds wird der bisherige Wert markiert, du kannst direkt den neuen Wert tippen."]},
 {v:"1.17",d:"27.12.2026",t:["Farben angepasst: Mobility ist jetzt violett, Verlauf grau."]},
@@ -311,6 +313,22 @@ s.ex[id].forEach(function(r,j){var d="data-hid='"+id+"' data-hj='"+j+"'";h+="<di
 h+="</div>"}
 h+="<h2>Notiz</h2><textarea data-hn rows='2'>"+esc(s.note||"")+"</textarea><button class='cta' id='hsave'>Speichern</button><button class='cta ghost' id='hcancel'>Abbrechen</button>";
 return h}
+var PHR=["Gratulation!","Sehr gut!","Super Workout!","Dein Körper wird es dir danken.","Stark gemacht!","Wieder ein Training im Kasten.","Konstanz schlägt Motivation.","Das hast du dir verdient.","Jede Einheit zählt. Gut gemacht!","Du wirst mit jedem Training stärker.","Eisern durchgezogen!","Dein zukünftiges Ich sagt Danke.","Sauber durchgezogen.","Stark, dass du drangeblieben bist.","Das war eine richtig starke Einheit.","Wieder einen Schritt weiter."];
+function celebrate(){var o=document.createElement("div");o.id="cele";o.className="ov";var cs="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none";
+o.innerHTML="<canvas id='fw' style='"+cs+"'></canvas><div class='ovc' style='position:relative;text-align:center'><div class='tgt'>Training abgeschlossen</div><h1 style='margin:12px 0 20px'>"+esc(PHR[Math.floor(Math.random()*PHR.length)])+"</h1><button class='cta' id='celeok' style='margin-top:0'>Weiter</button></div><canvas id='fw2' style='"+cs+"'></canvas>";
+document.body.appendChild(o);document.getElementById("celeok").onclick=function(){o.remove()};
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var cv=[document.getElementById("fw"),document.getElementById("fw2")],dpr=window.devicePixelRatio||1,W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr),cx=[],P=[],R=[],last=0,cols=["#ffd23f","#ff9f43","#7bc79a","#6aa3d4","#d6609a","#ffffff"];
+cv.forEach(function(k){k.width=W;k.height=H;cx.push(k.getContext("2d"))});
+function spawn(){var f=Math.random()<.5?1:0,ty=f?(Math.random()<.5?H*(.08+Math.random()*.2):H*(.72+Math.random()*.16)):H*(.2+Math.random()*.35);
+R.push({x:(.1+Math.random()*.8)*W,y:H,vy:-H*(.011+Math.random()*.004),ty:ty,f:f,col:cols[Math.floor(Math.random()*cols.length)]})}
+function boom(r){for(var i=0;i<44;i++){var a=i/44*6.283+Math.random()*.2,s=(1.2+Math.random()*2.4)*dpr;P.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,f:r.f,col:r.col})}}
+function frame(t){if(!document.getElementById("cele"))return;cx[0].clearRect(0,0,W,H);cx[1].clearRect(0,0,W,H);
+if(t-last>450){last=t;spawn();if(Math.random()<.35)spawn()}
+R=R.filter(function(r){r.y+=r.vy;r.vy*=.985;var c=cx[r.f];c.globalAlpha=.6;c.fillStyle=r.col;c.beginPath();c.arc(r.x,r.y,2*dpr,0,6.283);c.fill();if(r.y<=r.ty||r.vy>-3*dpr){boom(r);return false}return true});
+P=P.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.04*dpr;p.vx*=.985;p.vy*=.985;p.l-=.012;if(p.l<=0)return false;var c=cx[p.f];c.globalAlpha=p.l*(p.f?.75:.9);c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,2*dpr,0,6.283);c.fill();return true});
+cx[0].globalAlpha=1;cx[1].globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame)}
 function mark(){var D=dr();if(!D.t0)D.t0=Date.now()}
 function hm(ms){return new Date(ms).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
 function doneInfo(D,mc){var P=PLAN[tab],o={},lg=function(id){var e=exById(id),a=D.ex[id]||[];return e&&a.slice(0,getS(e)).some(function(r){return r&&(r.done||r.reps)})};
@@ -492,7 +510,7 @@ var tm=D.tm||{acc:0,st:0};if(el(tm)>0)s.dur=mmss(el(tm));
 s.ts=Date.now();if(D.note&&D.note.trim())s.note=D.note.trim();
 s.t0=D.t0||(el(tm)>0?s.ts-el(tm):s.ts);if(!s.dur&&D.t0)s.dur=mmss(s.ts-D.t0);s.done=doneInfo(D,mc);
 if(!any){document.getElementById("fin2").textContent="Trage erst mindestens einen Satz ein";return}
-FINC=false;S.hist.push(s);delete S.draft[tab];S.rt=null;rl();save();drawRest();tab="H";nav();render();window.scrollTo(0,0);
+FINC=false;S.hist.push(s);delete S.draft[tab];S.rt=null;rl();save();drawRest();tab="S";nav();render();window.scrollTo(0,0);celebrate();
 }
 function nav(){var n=document.getElementById("nav");
 n.innerHTML=["S","A","B","GA","GB","M","H"].map(function(k){return "<button data-tab='"+k+"' style='--c:"+TC[k]+"' class='"+(tab===k?"on":"")+"'>"+(k==="S"?"Start":TN[k])+"</button>"}).join("")}
