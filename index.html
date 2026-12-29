@@ -217,14 +217,14 @@ var AC=null,EDIT=null,EDITMC=null;
 function mcList(b,bi){return(S.mcl&&S.mcl[tab+bi])||b.list||b.checks}
 function mcItems(b,bi){var k=tab+bi,L=mcList(b,bi),h="";
 if(EDITMC===k){L.forEach(function(x,i){h+="<div class='nm' style='margin-bottom:6px'><input type='text' value='"+esc(x)+"' data-mi='"+k+"' data-ix='"+i+"'><button data-md='"+k+"' data-ix='"+i+"' style='background:none;border:1px solid var(--line);color:var(--ink)'>\u2715</button></div>"});
-var mn=(dr().mcNotes||{})[k]||"",mo=(dr().mcNoteOpen||{})[k];
-h+="<button class='cta ghost' style='margin-top:4px;padding:10px' data-ma='"+k+"'>+ \u00dcbung hinzuf\u00fcgen</button><button class='edb' data-mcnote-show='"+k+"'>Notiz</button>"+((mn||mo)?"<textarea rows='2' data-mcnote='"+k+"' placeholder='Persönliche Notiz zu diesem Metcon'>"+esc(mn)+"</textarea>":"")+"<button class='cta' style='margin-top:8px;padding:12px' data-mdone='1'>Fertig</button>"}
-else{L.forEach(function(x){h+="<div class='tgt' style='color:var(--ink)'>"+esc(x)+"</div>"});h+="<button class='edb' data-me='"+k+"'>\u270e \u00dcbungen \u00e4ndern</button>"}
+var mn=(dr().mcNotes||{})[k]||(S.mcNotes||{})[k]||"",mo=(dr().mcNoteOpen||{})[k];
+h+="<button class='cta ghost' style='margin-top:4px;padding:10px' data-ma='"+k+"'>+ \u00dcbung hinzuf\u00fcgen</button><button class='edb' data-mcnote-show='"+k+"'>Notiz</button>"+(mo?"<textarea rows='2' data-mcnote='"+k+"' placeholder='Persönliche Notiz zu diesem Metcon'>"+esc(mn)+"</textarea><button class='edb' data-mcnote-done='"+k+"'>OK</button>":"")+"<button class='cta' style='margin-top:8px;padding:12px' data-mdone='1'>Fertig</button>"}
+else{L.forEach(function(x){h+="<div class='tgt' style='color:var(--ink)'>"+esc(x)+"</div>"});var saved=(dr().mcNotes||{})[k]||(S.mcNotes||{})[k]||"";if(saved)h+="<div class='blocknote'>"+esc(saved)+"</div>";h+="<button class='edb' data-me='"+k+"'>\u270e \u00dcbungen \u00e4ndern</button>"}
 return h}
 function dn(id){return(S.names&&S.names[id])||exById(id).n}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
-function nameHtml(e){var D=dr(),en=D.exNotes||(D.exNotes={}),eo=D.exNoteOpen||(D.exNoteOpen={});if(EDIT===e.id)return "<div class='nm'><input type='text' value='"+esc(dn(e.id))+"' placeholder='\u00dcbungsname' data-nm='"+e.id+"'><button data-ok='1'>OK</button></div><div class='nm' style='margin-top:6px'><span class='tgt' style='align-self:center'>S\u00e4tze</span><input type='number' inputmode='numeric' min='1' max='10' value='"+getS(e)+"' data-cs='"+e.id+"' data-cf='s'><span class='tgt' style='align-self:center'>Wdh.</span><input type='text' value='"+esc(getR(e))+"' data-cs='"+e.id+"' data-cf='r'></div><button class='edb' data-enote-show='"+e.id+"'>Notiz</button>"+((en[e.id]||eo[e.id])?"<textarea rows='2' data-enote='"+e.id+"' placeholder='Persönliche Notiz zu dieser Übung'>"+esc(en[e.id]||"")+"</textarea>":"")+moveHtml(e);
-return "<div class='nh'><b>"+esc(dn(e.id))+"</b><button class='ed' data-ed='"+e.id+"' aria-label='Name \u00e4ndern'>\u270e</button></div>"}
+function nameHtml(e){var D=dr(),en=D.exNotes||(D.exNotes={}),eo=D.exNoteOpen||(D.exNoteOpen={}),saved=en[e.id]||(S.exNotes||{})[e.id]||"";if(EDIT===e.id)return "<div class='nm'><input type='text' value='"+esc(dn(e.id))+"' placeholder='\u00dcbungsname' data-nm='"+e.id+"'><button data-ok='1'>OK</button></div><div class='nm' style='margin-top:6px'><span class='tgt' style='align-self:center'>S\u00e4tze</span><input type='number' inputmode='numeric' min='1' max='10' value='"+getS(e)+"' data-cs='"+e.id+"' data-cf='s'><span class='tgt' style='align-self:center'>Wdh.</span><input type='text' value='"+esc(getR(e))+"' data-cs='"+e.id+"' data-cf='r'></div><button class='edb' data-enote-show='"+e.id+"'>Notiz</button>"+(eo[e.id]?"<textarea rows='2' data-enote='"+e.id+"' placeholder='Persönliche Notiz zu dieser Übung'>"+esc(saved)+"</textarea><button class='edb' data-enote-done='"+e.id+"'>OK</button>":"")+moveHtml(e);
+return "<div class='nh'><b>"+esc(dn(e.id))+"</b><button class='ed' data-ed='"+e.id+"' aria-label='Name \u00e4ndern'>\u270e</button></div>"+(saved?"<div class='blocknote'>"+esc(saved)+"</div>":"")}
 function restDef(b){if(b.rest!=null)return b.rest;var m=/(\d+)(?:-(\d+))?\s*(Min|Sek)\s*Pause/.exec(b.t);if(!m)return 0;var a=+m[1],z=m[2]?+m[2]:a,v=(a+z)/2;return Math.round(m[3]==="Min"?v*60:v)}
 function restOf(b,bi){var v=S.rest&&S.rest[tab+bi];return v!=null?v:restDef(b)}
 function restCheck(id,i){var D=dr(),bs=PLAN[tab].blocks;for(var bi=0;bi<bs.length;bi++){var b=bs[bi];if(!b.ex||!bex(b,bi).some(function(e){return e.id===id}))continue;
@@ -506,8 +506,8 @@ if(t.dataset.ms!=null){var tx=mtTxt(t.dataset.ms);if(tx!=null){S.mtime=S.mtime||
 if(t.dataset.af==="lk"){ADDV.lk=t.checked;return}
 if(t.dataset.af){ADDV[t.dataset.af]=(t.dataset.af==="s"||t.dataset.af==="kg")?(parseFloat(t.value)||0):t.value;return}
 if(t.dataset.note!=null){dr().note=t.value;save();return}
-if(t.dataset.enote!=null){var nd=dr();nd.exNotes=nd.exNotes||{};nd.exNotes[t.dataset.enote]=t.value;save();return}
-if(t.dataset.mcnote!=null){var nd=dr();nd.mcNotes=nd.mcNotes||{};nd.mcNotes[t.dataset.mcnote]=t.value;save();return}
+if(t.dataset.enote!=null){var nd=dr();nd.exNotes=nd.exNotes||{};nd.exNotes[t.dataset.enote]=t.value;S.exNotes=S.exNotes||{};S.exNotes[t.dataset.enote]=t.value;save();return}
+if(t.dataset.mcnote!=null){var nd=dr();nd.mcNotes=nd.mcNotes||{};nd.mcNotes[t.dataset.mcnote]=t.value;S.mcNotes=S.mcNotes||{};S.mcNotes[t.dataset.mcnote]=t.value;save();return}
 if(t.dataset.cs){S.cfg=S.cfg||{};var c=S.cfg[t.dataset.cs]||(S.cfg[t.dataset.cs]={});if(t.dataset.cf==="s"){var nn=parseInt(t.value);if(nn>0)c.s=nn}else{var q0=t.value.trim();if(q0)c.r=q0;else delete c.r}save();return}
 if(t.dataset.mi){S.mcl[t.dataset.mi][+t.dataset.ix]=t.value;save();return}
 if(t.dataset.nm){var v=t.value.trim();S.names=S.names||{};if(v)S.names[t.dataset.nm]=v;else delete S.names[t.dataset.nm];save();return}
@@ -523,6 +523,8 @@ var t=(ev.target.closest&&ev.target.closest("button"))||ev.target,D=dr();
 if(t.id==="cancel1"){CANC=true;render();window.scrollTo(0,document.body.scrollHeight);return}
 if(t.id==="cancel0"){CANC=false;render();return}
 if(t.id==="cancel2"){delete S.draft[tab];if(MT)MT=null;S.rt=null;CANC=false;FINC=false;rl();save();drawRest();tab="S";nav();render();window.scrollTo(0,0);return}
+if(t.dataset.enoteDone!=null){var nd=dr();nd.exNoteOpen=nd.exNoteOpen||{};nd.exNoteOpen[t.dataset.enoteDone]=false;save();render();return}
+if(t.dataset.mcnoteDone!=null){var nd=dr();nd.mcNoteOpen=nd.mcNoteOpen||{};nd.mcNoteOpen[t.dataset.mcNoteDone]=false;save();render();return}
 if(t.dataset.enoteShow!=null){var nd=dr();nd.exNoteOpen=nd.exNoteOpen||{};nd.exNoteOpen[t.dataset.enoteShow]=true;save();render();var ni=document.querySelector("textarea[data-enote='"+t.dataset.enoteShow+"']");if(ni)ni.focus();return}
 if(t.dataset.mcnoteShow!=null){var nd=dr();nd.mcNoteOpen=nd.mcNoteOpen||{};nd.mcNoteOpen[t.dataset.mcnoteShow]=true;save();render();var ni=document.querySelector("textarea[data-mcnote='"+t.dataset.mcnoteShow+"']");if(ni)ni.focus();return}
 if(t.dataset.resume){tab=t.dataset.resume;nav();render();window.scrollTo(0,0);return}
