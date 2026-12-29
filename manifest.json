@@ -1,25 +1,17 @@
 {
- "name": "FORGE",
- "short_name": "FORGE",
- "description": "Kraft A, Kraft B und Mobility mit Timern",
- "start_url": "./",
- "scope": "./",
- "display": "standalone",
- "orientation": "portrait",
- "background_color": "#eceee9",
- "theme_color": "#1d3b8b",
- "icons": [
-  {
-   "src": "icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any maskable"
-  },
-  {
-   "src": "icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any maskable"
-  }
- ]
+  "id": "./",
+  "name": "FORGE – Kraft & Mobility",
+  "short_name": "FORGE",
+  "description": "Persönliche Trainings-App für Kraft, Metcon und Mobility.",
+  "lang": "de-CH",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eceee9",
+  "theme_color": "#1d3b8b",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
 }
